@@ -59,7 +59,7 @@
     width: 100%;
     max-height: 270px;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
     border-radius: 12px;
     border: 1px solid var(--soft-border);
     padding: 10px;
@@ -545,8 +545,8 @@
         content.replaceChildren();
 
         renderHero(about.archive || {}, content);
-        renderHistory(about.history, content);
         renderOwner(about.owner, content);
+        renderHistory(about.history, content);
         renderOrganization(about.organization, content);
         renderCollection(about.collection, content);
         renderMission(about.mission, content);
