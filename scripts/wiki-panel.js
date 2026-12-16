@@ -245,8 +245,8 @@
 
             <section class="wiki-block">
                 <h3>GitHub repository</h3>
-                ${externalLink("Website repository", "https://github.com/k-1st/my-archive")}
-                ${externalLink("Storage repository", "https://github.com/k-1st/my-storage")}
+                ${externalLink("Website repository", "https://github.com/konstantinekadaria/my-archive")}
+                ${externalLink("Storage repository", "https://github.com/konstantinekadaria/my-storage")}
                 <p>Repository details and live activity can be added later.</p>
             </section>
         `;
