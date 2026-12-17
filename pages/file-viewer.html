@@ -21,11 +21,11 @@
 .archive-file-stage pre{box-sizing:border-box;max-width:100%;max-height:75vh;overflow:auto;margin:0;padding:18px;border:1px solid var(--soft-border);border-radius:10px;background:var(--surface-bg);white-space:pre;tab-size:4;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
 .archive-file-stage pre code{font:inherit}
 .archive-file-stage img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margin:0 auto;border:1px solid var(--soft-border);border-radius:10px}
-.archive-file-stage iframe{display:block;width:100%;height:78vh;min-height:520px;border:1px solid var(--soft-border);border-radius:10px;background:var(--surface-bg)}
+.archive-file-stage iframe{display:block;box-sizing:border-box;width:100%;height:min(78vh,900px);min-height:420px;border:1px solid var(--soft-border);border-radius:10px;background:var(--surface-bg)}
 .archive-file-stage video,.archive-file-stage audio{display:block;width:100%;max-width:900px;margin:18px auto}
 .archive-file-stage .archive-file-notice{padding:16px;border:1px solid var(--soft-border);border-radius:10px}
 .archive-file-stage .archive-file-error{color:#b42318}
-@media(max-width:700px){.archive-file-stage iframe{height:65vh;min-height:360px}.archive-file-stage pre{font-size:12px;padding:12px}}
+@media(max-width:700px){.archive-file-stage iframe{height:70vh;min-height:320px;border-radius:6px}.archive-file-stage pre{font-size:12px;padding:12px}}
 </style>
 <script>
 (async function(){
@@ -41,20 +41,70 @@
     stage.replaceChildren(paragraph);
   }
   try {
-    const route = new URLSearchParams(window.location.search).get("page") || "";
-    const routeUrl = new URL(route, window.location.href);
-    const sourcePath = routeUrl.searchParams.get("file") || "";
-    if (!sourcePath || !(sourcePath.startsWith("archive/") || sourcePath.startsWith("data/"))) {
+    // The app stores the inner page route in the outer ?page= query.
+    // URLSearchParams decodes that value once; parse its nested file query
+    // separately, then normalize older "My Archive/Data/Archive/..." links.
+    const outerParams = new URLSearchParams(window.location.search);
+    const route = outerParams.get("page") || "";
+    const routeQuery = route.includes("?") ? route.slice(route.indexOf("?") + 1) : "";
+    const nestedParams = new URLSearchParams(routeQuery);
+    const getParamIgnoreCase = (params, key) => {
+      for (const [name, value] of params.entries()) {
+        if (name.toLowerCase() === key.toLowerCase()) return value;
+      }
+      return "";
+    };
+    let sourcePath = getParamIgnoreCase(nestedParams, "file") ||
+                     getParamIgnoreCase(outerParams, "file") || "";
+
+    sourcePath = sourcePath.trim().replace(/\\/g, "/").replace(/^\/+/, "");
+    // Accept older display-name paths such as "My Archive/Data/Archive/..."
+    // and map their folder prefix to the actual published archive directory.
+    sourcePath = sourcePath.replace(/^my\s+archive\//i, "");
+    sourcePath = sourcePath.replace(/^data\/archive\//i, "data/archive/");
+    sourcePath = sourcePath.replace(/^archive\//i, "archive/");
+    sourcePath = sourcePath.replace(/^data\/archive\/folder\/media\//i, "data/archive/folder/media/");
+
+    const legacyMediaAliases = {
+      "6 11 2024 retro style sketch.jpg": "6-11-2024-retro-style-sketch.jpg",
+      "11 11 2024 logo.png": "11_11_2024_logo.png",
+      "7 10 2024 author php.php": "7_10_2024_author-php.php",
+      "10 20 2024 aprox domain placeholder pdf.pdf": "10-20-2024-aprox-domain_placeholder_PDF.pdf",
+      "12 15 2024 nginx index.html": "12-15-2024-nginx-index.html"
+    };
+    const aliasKey = sourcePath.split("/").pop().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+    if (legacyMediaAliases[aliasKey]) {
+      sourcePath = sourcePath.slice(0, sourcePath.lastIndexOf("/") + 1) + legacyMediaAliases[aliasKey];
+    }
+
+    // Decode each segment once for validation; reject traversal and schemes.
+    const decodedSegments = sourcePath.split("/").map(segment => {
+      try { return decodeURIComponent(segment); }
+      catch { throw new Error("The file path contains invalid URL encoding."); }
+    });
+    if (!sourcePath || decodedSegments.some(segment =>
+      segment === "." || segment === ".." || segment.includes("/") || segment.includes("\\")
+    )) {
       throw new Error("This file path is not allowed in the archive viewer.");
     }
-    const fileUrl = new URL(sourcePath, document.baseURI);
-    const archiveRoot = new URL("archive/", document.baseURI);
-    const dataRoot = new URL("data/", document.baseURI);
-    if (fileUrl.origin !== window.location.origin ||
-        !(fileUrl.pathname.startsWith(archiveRoot.pathname) || fileUrl.pathname.startsWith(dataRoot.pathname))) {
-      throw new Error("Only files stored inside this archive can be previewed.");
+
+    const normalizedPath = decodedSegments.join("/");
+    const isArchivePath = /^archive\//i.test(normalizedPath);
+    const isDataArchivePath = /^data\/archive\//i.test(normalizedPath);
+    if (!isArchivePath && !isDataArchivePath) {
+      throw new Error("This file path is outside the permitted archive folders.");
     }
-    const filename = decodeURIComponent(fileUrl.pathname.split("/").pop() || "Archived file");
+
+    const encodedPath = normalizedPath.split("/").map(encodeURIComponent).join("/");
+    const fileUrl = new URL(encodedPath, document.baseURI);
+    const archiveRoot = new URL("archive/", document.baseURI);
+    const dataArchiveRoot = new URL("data/archive/", document.baseURI);
+    if (fileUrl.origin !== window.location.origin ||
+        !(fileUrl.pathname.startsWith(archiveRoot.pathname) ||
+          fileUrl.pathname.startsWith(dataArchiveRoot.pathname))) {
+      throw new Error("Only files stored inside the archive folders can be previewed.");
+    }
+    const filename = decodedSegments[decodedSegments.length - 1] || "Archived file";
     const extension = (filename.match(/\.([^.]+)$/) || [,""])[1].toLowerCase();
     title.textContent = filename;
     openLink.href = fileUrl.href;
@@ -85,10 +135,11 @@
       image.alt = filename;
       stage.replaceChildren(image);
     } else if (extension === "pdf") {
-      description.textContent = "PDF document displayed using the browser’s built-in PDF viewer, where supported.";
+      description.textContent = "PDF preview with browser editing controls hidden where supported. Use the original download if your device does not display the document clearly.";
       const frame = document.createElement("iframe");
-      frame.title = "PDF preview: " + filename;
-      frame.src = fileUrl.href;
+      frame.title = "PDF document preview: " + filename;
+      frame.setAttribute("loading", "lazy");
+      frame.src = fileUrl.href + "#toolbar=0&navpanes=0&scrollbar=0&view=FitH";
       stage.replaceChildren(frame);
     } else if (audioTypes.includes(extension)) {
       description.textContent = "Audio file. Playback is handled by the browser.";
