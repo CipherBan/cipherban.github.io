@@ -55,7 +55,7 @@ async function readMetadata(relativePath) {
             `Metadata not found for ${relativePath}. Using filename as title.`
         );
 
-        return {};
+        return null;
     }
 
     const content = await readFile(metadataPath, "utf8");
@@ -117,6 +117,20 @@ async function scanDirectory(directory, relativePath = "") {
 
             if (extension === ".html" || extension === ".htm") {
                 const metadata = await readMetadata(itemPath);
+
+                // Only HTML files with an explicit archive metadata sidecar
+                // are treated as application detail pages. Other HTML files
+                // are ordinary archived source documents and open in the
+                // safe, escaped-text viewer instead of being injected as HTML.
+
+                if (metadata === null) {
+                    items.push({
+                        title: entry.name,
+                        type: "file",
+                        file
+                    });
+                    continue;
+                }
 
                 const filename = entry.name.replace(/\.html?$/i, "");
 
