@@ -62,14 +62,51 @@
     min-width: 0;
 }
 
-#archive-home .home-card img {
+#archive-home .home-card-visual {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 100%;
     height: 180px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    background: var(--hover-bg);
+    box-sizing: border-box;
+}
+
+#archive-home .home-card-visual img {
+    display: block;
+    width: 100%;
+    height: 100%;
     object-fit: contain;
     padding: 10px;
-    border-radius: 8px;
-    border: 1px solid var(--border-color);
-    background: var(--surface-bg);
+    box-sizing: border-box;
+}
+
+#archive-home .home-file-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    width: 100%;
+    height: 100%;
+    color: var(--text-color);
+}
+
+#archive-home .home-file-tile-icon {
+    font: 700 34px/1 Consolas, Monaco, monospace;
+    letter-spacing: -2px;
+    opacity: .82;
+}
+
+#archive-home .home-file-tile-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    opacity: .7;
 }
 
 #archive-home button {
@@ -181,31 +218,69 @@
         const featured = uniqueItems(items.filter(item => item.featured === true))
             .slice(0, Number(home.featured?.limit) || 4);
 
-        const reservedImages = new Set([imageKey(welcome.image), imageKey(archive.image)].filter(Boolean));
-        const featuredFiles = new Set(featured.map(item => item.file));
-        const featuredImages = new Set(featured.map(item => imageKey(item.thumbnail)).filter(Boolean));
+        const reservedImages = new Set([
+            imageKey(welcome.image),
+            imageKey(archive.image)
+        ].filter(Boolean));
+        const usedCardImages = new Set(reservedImages);
 
-        const recent = uniqueItems([...items]
-            .filter(item => /^\d{4}-\d{2}-\d{2}$/.test(item.date || ""))
-            .sort((a, b) => b.date.localeCompare(a.date)))
-            .filter(item => !featuredFiles.has(item.file))
-            .filter(item => {
-                const thumbnail = imageKey(item.thumbnail);
-                return !thumbnail || (!featuredImages.has(thumbnail) && !reservedImages.has(thumbnail));
-            })
-            .slice(0, Number(home.recent?.limit) || 5);
+        const moreItems = uniqueItems(items
+            .filter(item => item.featured !== true)
+            .filter(item => !/^example archive item/i.test(item.title || ""))
+            .sort((a, b) => a.title.localeCompare(b.title, undefined, {
+                numeric: true,
+                sensitivity: "base"
+            })))
+            .slice(0, Number(home.recent?.limit) || 3);
 
-        const card = item => `
-            <article class="home-card">
-                ${image(item.thumbnail, item.title)}
-                <h3>${esc(item.title)}</h3>
-                <p>${esc(item.date)}</p>
-                <p>${esc(item.description)}</p>
-                <button type="button" data-file="${esc(item.file)}">
-                    Open item
-                </button>
-            </article>
-        `;
+        const fileTile = item => {
+            const text = [
+                item.title,
+                item.filename,
+                ...(item.tags || []),
+                ...(item.keywords || [])
+            ].filter(Boolean).join(" ").toLowerCase();
+
+            if (/trademark|intellectual property|cipherban/.test(text)) {
+                return { icon: "™", label: "TRADEMARK" };
+            }
+            if (/\bphp\b/.test(text)) return { icon: "</>", label: "PHP" };
+            if (/\bpdf\b|domain registration|placeholder/.test(text)) {
+                return { icon: "PDF", label: "DOCUMENT" };
+            }
+            if (/\bhtml?\b|nginx|website sample/.test(text)) {
+                return { icon: "</>", label: "HTML" };
+            }
+            if (/logo|visual identity/.test(text)) return { icon: "◇", label: "LOGO" };
+            if (/\bcss\b/.test(text)) return { icon: "{ }", label: "CSS" };
+            if (/javascript|\bjs\b/.test(text)) return { icon: "JS", label: "JAVASCRIPT" };
+            return { icon: "▤", label: "ARCHIVE RECORD" };
+        };
+
+        const cardVisual = item => {
+            const key = imageKey(item.thumbnail);
+            if (key && !usedCardImages.has(key)) {
+                usedCardImages.add(key);
+                return '<div class="home-card-visual">' +
+                    image(item.thumbnail, item.title) + '</div>';
+            }
+
+            const tile = fileTile(item);
+            return '<div class="home-card-visual">' +
+                '<div class="home-file-tile" aria-label="' + esc(tile.label) + '">' +
+                '<span class="home-file-tile-icon">' + esc(tile.icon) + '</span>' +
+                '<span class="home-file-tile-label">' + esc(tile.label) + '</span>' +
+                '</div></div>';
+        };
+
+        const card = item => 
+            '<article class="home-card">' +
+                cardVisual(item) +
+                '<h3>' + esc(item.title) + '</h3>' +
+                (item.date ? '<p>' + esc(item.date) + '</p>' : '') +
+                '<p>' + esc(item.description) + '</p>' +
+                '<button type="button" data-file="' + esc(item.file) + '">Open item</button>' +
+            '</article>';
 
         const section = (settings, fallback, items) => {
             if (settings.enabled === false || !items.length) return "";
@@ -247,7 +322,7 @@
 
             ${section(home.featured || {}, "Featured Collection", featured)}
 
-            ${section(home.recent || {}, "Recently Added", recent)}
+            ${section(home.recent || {}, "More from the Archive", moreItems)}
 
             ${home.about?.enabled !== false ? `
                 <section class="home-section">
