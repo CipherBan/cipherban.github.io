@@ -338,7 +338,7 @@
                 ...(item.keywords || [])
             ].filter(Boolean).join(" ").toLowerCase();
 
-            if (/trademark|intellectual property/.test(text)) {
+            if (/trademark|intellectual property|cipherban/.test(text)) {
                 return { icon: "™", label: "TRADEMARK" };
             }
             if (/\bphp\b/.test(text)) return { icon: "</>", label: "PHP" };
