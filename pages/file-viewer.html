@@ -141,12 +141,8 @@
       image.alt = filename;
       stage.replaceChildren(image);
     } else if (extension === "pdf") {
-      description.textContent = "PDF preview with browser editing controls hidden where supported. Use the original download if your device does not display the document clearly.";
-      const frame = document.createElement("iframe");
-      frame.title = "PDF document preview: " + filename;
-      frame.setAttribute("loading", "lazy");
-      frame.src = fileUrl.href + "#toolbar=0&navpanes=0&scrollbar=0&view=FitH";
-      stage.replaceChildren(frame);
+      description.textContent = "PDF file. Use the original-file links above to open or download it with a PDF reader on your device.";
+      showMessage("This archive does not embed PDF files in the page. Open the original file in a PDF reader or download it to avoid inconsistent browser preview and editing controls.");
     } else if (audioTypes.includes(extension)) {
       description.textContent = "Audio file. Playback is handled by the browser.";
       const audio = document.createElement("audio");
