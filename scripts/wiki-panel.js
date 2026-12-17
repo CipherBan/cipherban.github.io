@@ -132,7 +132,6 @@
         const about = aboutData.about || {};
         const archive = about.archive || {};
         const owner = about.owner || {};
-        const organization = about.organization || {};
         const contact = contactData.contact || {};
 
         const archiveItems = Array.isArray(searchData.items)
@@ -145,19 +144,6 @@
         const ownerPhoto = safeUrl(owner.photo || contactOwner.photo || "");
         const archiveImage = safeUrl(archive.image || "");
         const archivePublicName = "CipherBan Project Archive";
-
-        const email = Array.isArray(contact.methods)
-            ? contact.methods.find(method =>
-                method.type === "email" && method.value
-            )
-            : null;
-
-        const emailLink = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)
-            ? `<a class="wiki-link wiki-external"
-                 href="mailto:${escapeHTML(email.value)}">
-                 ${escapeHTML(email.value)}
-               </a>`
-            : "";
 
         const total = Number.isFinite(searchData.total)
             ? searchData.total
@@ -184,13 +170,13 @@
                 <h3>Archive facts</h3>
                 ${archive.established ? `
                     <div class="wiki-stat">
-                        <span>Established</span>
+                        <span>Project year</span>
                         <strong>${escapeHTML(archive.established)}</strong>
                     </div>
                 ` : ""}
                 ${archive.status ? `
                     <div class="wiki-stat">
-                        <span>Status</span>
+                        <span>Project status</span>
                         <strong>${escapeHTML(archive.status)}</strong>
                     </div>
                 ` : ""}
@@ -220,8 +206,6 @@
                 </section>
             ` : ""}
 
-            
-
             <section class="wiki-block">
                 <h3>Explore</h3>
                 ${routeLink("Home", "home")}
@@ -229,8 +213,6 @@
                 ${routeLink("About this archive", "pages/about.html")}
                 ${routeLink("Contact information", "pages/contacts.html")}
             </section>
-
-            
 
             <section class="wiki-block">
                 <h3>Project links</h3>
