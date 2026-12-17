@@ -50,7 +50,7 @@
     const nestedParams = new URLSearchParams(routeQuery);
     let sourcePath = nestedParams.get("file") || outerParams.get("file") || "";
 
-    sourcePath = sourcePath.trim().replace(/\\/g, "/").replace(/^\\/+/, "");
+    sourcePath = sourcePath.trim().replace(/\\/g, "/").replace(/^\/+/, "");
     sourcePath = sourcePath.replace(/^my\s+archive\//i, "");
     sourcePath = sourcePath.replace(/^data\/archive\//i, "data/archive/");
     sourcePath = sourcePath.replace(/^archive\//i, "archive/");
@@ -117,7 +117,6 @@
       const frame = document.createElement("iframe");
       frame.title = "PDF document preview: " + filename;
       frame.setAttribute("loading", "lazy");
-      frame.setAttribute("sandbox", "allow-same-origin");
       frame.src = fileUrl.href + "#toolbar=0&navpanes=0&scrollbar=0&view=FitH";
       stage.replaceChildren(frame);
     } else if (audioTypes.includes(extension)) {
