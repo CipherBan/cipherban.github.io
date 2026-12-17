@@ -51,9 +51,9 @@
     let sourcePath = nestedParams.get("file") || outerParams.get("file") || "";
 
     sourcePath = sourcePath.trim().replace(/\\/g, "/").replace(/^\\/+/, "");
-    sourcePath = sourcePath.replace(/^my\\s+archive\\//i, "");
-    sourcePath = sourcePath.replace(/^data\\/archive\\//i, "data/archive/");
-    sourcePath = sourcePath.replace(/^archive\\//i, "archive/");
+    sourcePath = sourcePath.replace(/^my\s+archive\//i, "");
+    sourcePath = sourcePath.replace(/^data\/archive\//i, "data/archive/");
+    sourcePath = sourcePath.replace(/^archive\//i, "archive/");
 
     // Decode each segment once for validation; reject traversal and schemes.
     const decodedSegments = sourcePath.split("/").map(segment => {
@@ -61,14 +61,14 @@
       catch { throw new Error("The file path contains invalid URL encoding."); }
     });
     if (!sourcePath || decodedSegments.some(segment =>
-      segment === "." || segment === ".." || segment.includes("/") || segment.includes("\\\\")
+      segment === "." || segment === ".." || segment.includes("/") || segment.includes("\\")
     )) {
       throw new Error("This file path is not allowed in the archive viewer.");
     }
 
     const normalizedPath = decodedSegments.join("/");
-    const isArchivePath = /^archive\\//i.test(normalizedPath);
-    const isDataArchivePath = /^data\\/archive\\//i.test(normalizedPath);
+    const isArchivePath = /^archive\//i.test(normalizedPath);
+    const isDataArchivePath = /^data\/archive\//i.test(normalizedPath);
     if (!isArchivePath && !isDataArchivePath) {
       throw new Error("This file path is outside the permitted archive folders.");
     }
