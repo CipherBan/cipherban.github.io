@@ -151,9 +151,9 @@ const historyForward = document.getElementById("history-forward");
 const themeToggle = document.getElementById("theme-toggle");
 
 let siteSettings = {
-    siteName: "My Archive",
-    title: "My Archive",
-    description: "Your personal collection of archived content, organized in one place.",
+    siteName: "CipherBan Project Archive",
+    title: "CipherBan Project Archive",
+    description: "Historical documentation and development records of CipherBan.",
     language: "en",
     logo: ""
 };
@@ -236,7 +236,7 @@ function applySiteSettings(settings) {
         ...settings
     };
 
-    const siteName = siteSettings.siteName || "My Archive";
+    const siteName = siteSettings.siteName || "CipherBan Project Archive";
 
     siteNameElement.textContent = siteName;
     siteNameElement.hidden = false;
