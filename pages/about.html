@@ -430,7 +430,7 @@
 
                 const milestone = element("div", "about-milestone");
 
-                const year = value(item.dateLabel) || String(item.year || "");
+                const year = String(item.year || "");
                 if (year) milestone.appendChild(element("span", "about-year", year));
 
                 if (value(item.title)) {
@@ -438,10 +438,6 @@
                 }
 
                 addParagraph(milestone, item.description);
-
-                if (value(item.dateStatus)) {
-                    milestone.appendChild(element("p", "about-date-status", item.dateStatus));
-                }
 
                 if (value(item.html)) {
                     const open = element("a", "about-link about-milestone-link", "View archived materials");
