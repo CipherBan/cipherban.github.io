@@ -388,10 +388,6 @@
             `;
         };
 
-        const email = (contact.methods || []).find(method =>
-            method.type === "email" && method.value
-        );
-
         root.innerHTML = `
             ${welcome.enabled !== false ? `
                 <section class="home-welcome">
@@ -438,9 +434,7 @@
                 <section class="home-section">
                     <h2>${esc(home.contact?.heading || contact.heading || "Get in Touch")}</h2>
                     <p>${esc(home.contact?.description || contact.intro)}</p>
-                    ${contact.owner?.name ? `<p>${esc(contact.owner.name)}</p>` : ""}
-                    ${email ? `<p>Email: ${esc(email.value)}</p>` : ""}
-                    <button type="button" data-action="contacts">Contact Us</button>
+                    <button type="button" data-action="contacts">View Profiles & Links</button>
                 </section>
             ` : ""}
         `;
