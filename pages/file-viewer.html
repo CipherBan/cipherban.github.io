@@ -1,0 +1,127 @@
+<article class="archive-file-viewer" aria-labelledby="archive-file-title">
+  <header class="archive-file-header">
+    <p class="archive-file-kicker">Archive file</p>
+    <h1 id="archive-file-title">Loading file…</h1>
+    <p id="archive-file-description" class="archive-file-description">Preparing a safe preview.</p>
+    <div class="archive-file-actions">
+      <a id="archive-file-open" href="#" target="_blank" rel="noopener noreferrer" hidden>Open original file</a>
+      <a id="archive-file-download" href="#" download hidden>Download original</a>
+    </div>
+  </header>
+  <section id="archive-file-stage" class="archive-file-stage" aria-live="polite">
+    <p>Loading archive file…</p>
+  </section>
+</article>
+<style>
+.archive-file-viewer{max-width:1100px;margin:0 auto;line-height:1.65}
+.archive-file-kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-color)}
+.archive-file-description{color:var(--muted-color)}
+.archive-file-actions{display:flex;flex-wrap:wrap;gap:16px;margin:14px 0 22px}
+.archive-file-stage{min-width:0}
+.archive-file-stage pre{box-sizing:border-box;max-width:100%;max-height:75vh;overflow:auto;margin:0;padding:18px;border:1px solid var(--soft-border);border-radius:10px;background:var(--surface-bg);white-space:pre;tab-size:4;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace}
+.archive-file-stage pre code{font:inherit}
+.archive-file-stage img{display:block;max-width:100%;max-height:75vh;object-fit:contain;margin:0 auto;border:1px solid var(--soft-border);border-radius:10px}
+.archive-file-stage iframe{display:block;width:100%;height:78vh;min-height:520px;border:1px solid var(--soft-border);border-radius:10px;background:var(--surface-bg)}
+.archive-file-stage video,.archive-file-stage audio{display:block;width:100%;max-width:900px;margin:18px auto}
+.archive-file-stage .archive-file-notice{padding:16px;border:1px solid var(--soft-border);border-radius:10px}
+.archive-file-stage .archive-file-error{color:#b42318}
+@media(max-width:700px){.archive-file-stage iframe{height:65vh;min-height:360px}.archive-file-stage pre{font-size:12px;padding:12px}}
+</style>
+<script>
+(async function(){
+  const title = document.getElementById("archive-file-title");
+  const description = document.getElementById("archive-file-description");
+  const stage = document.getElementById("archive-file-stage");
+  const openLink = document.getElementById("archive-file-open");
+  const downloadLink = document.getElementById("archive-file-download");
+  function showMessage(message, isError = false) {
+    const paragraph = document.createElement("p");
+    paragraph.className = isError ? "archive-file-error" : "archive-file-notice";
+    paragraph.textContent = message;
+    stage.replaceChildren(paragraph);
+  }
+  try {
+    const route = new URLSearchParams(window.location.search).get("page") || "";
+    const routeUrl = new URL(route, window.location.href);
+    const sourcePath = routeUrl.searchParams.get("file") || "";
+    if (!sourcePath || !(sourcePath.startsWith("archive/") || sourcePath.startsWith("data/"))) {
+      throw new Error("This file path is not allowed in the archive viewer.");
+    }
+    const fileUrl = new URL(sourcePath, document.baseURI);
+    const archiveRoot = new URL("archive/", document.baseURI);
+    const dataRoot = new URL("data/", document.baseURI);
+    if (fileUrl.origin !== window.location.origin ||
+        !(fileUrl.pathname.startsWith(archiveRoot.pathname) || fileUrl.pathname.startsWith(dataRoot.pathname))) {
+      throw new Error("Only files stored inside this archive can be previewed.");
+    }
+    const filename = decodeURIComponent(fileUrl.pathname.split("/").pop() || "Archived file");
+    const extension = (filename.match(/\.([^.]+)$/) || [,""])[1].toLowerCase();
+    title.textContent = filename;
+    openLink.href = fileUrl.href;
+    openLink.hidden = false;
+    downloadLink.href = fileUrl.href;
+    downloadLink.hidden = false;
+    const imageTypes = ["png","jpg","jpeg","gif","webp","avif","bmp"];
+    const audioTypes = ["mp3","wav","ogg","m4a","aac","flac"];
+    const videoTypes = ["mp4","webm","ogv","mov","m4v"];
+    const sourceTypes = {
+      txt:"Text", md:"Markdown source", csv:"CSV", tsv:"TSV", json:"JSON",
+      xml:"XML", yaml:"YAML", yml:"YAML", toml:"TOML", ini:"INI",
+      conf:"Configuration", log:"Log", env:"Environment file",
+      html:"HTML source", htm:"HTML source", css:"CSS source",
+      scss:"SCSS source", less:"LESS source", js:"JavaScript source",
+      mjs:"JavaScript module", cjs:"JavaScript source", ts:"TypeScript source",
+      jsx:"JSX source", tsx:"TSX source", php:"PHP source", phtml:"PHP source",
+      py:"Python source", rb:"Ruby source", go:"Go source", rs:"Rust source",
+      java:"Java source", c:"C source", h:"C header", cpp:"C++ source",
+      cs:"C# source", sql:"SQL source", sh:"Shell script", bash:"Bash script",
+      graphql:"GraphQL source", gql:"GraphQL source", vue:"Vue source",
+      svelte:"Svelte source", dockerfile:"Dockerfile", makefile:"Makefile"
+    };
+    if (imageTypes.includes(extension)) {
+      description.textContent = "Image preview. The original file remains available to open or download.";
+      const image = document.createElement("img");
+      image.src = fileUrl.href;
+      image.alt = filename;
+      stage.replaceChildren(image);
+    } else if (extension === "pdf") {
+      description.textContent = "PDF document displayed using the browser’s built-in PDF viewer, where supported.";
+      const frame = document.createElement("iframe");
+      frame.title = "PDF preview: " + filename;
+      frame.src = fileUrl.href;
+      stage.replaceChildren(frame);
+    } else if (audioTypes.includes(extension)) {
+      description.textContent = "Audio file. Playback is handled by the browser.";
+      const audio = document.createElement("audio");
+      audio.controls = true;
+      audio.preload = "metadata";
+      audio.src = fileUrl.href;
+      stage.replaceChildren(audio);
+    } else if (videoTypes.includes(extension)) {
+      description.textContent = "Video file. Playback is handled by the browser.";
+      const video = document.createElement("video");
+      video.controls = true;
+      video.preload = "metadata";
+      video.src = fileUrl.href;
+      stage.replaceChildren(video);
+    } else if (Object.prototype.hasOwnProperty.call(sourceTypes, extension)) {
+      description.textContent = sourceTypes[extension] + " · Read-only plain-text view. Source content is never executed or interpreted.";
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.textContent = "Loading source…";
+      pre.appendChild(code);
+      stage.replaceChildren(pre);
+      const response = await fetch(fileUrl.href, { cache: "no-cache" });
+      if (!response.ok) throw new Error("The file could not be loaded (" + response.status + ").");
+      code.textContent = await response.text();
+    } else {
+      description.textContent = "No in-page preview is provided for this file type.";
+      showMessage("This format is available as an original download. It is not opened or executed inside the archive viewer.");
+    }
+  } catch (error) {
+    title.textContent = "Unable to display archive file";
+    description.textContent = "The file could not be safely loaded.";
+    showMessage(error.message, true);
+  }
+})();
+</script>
