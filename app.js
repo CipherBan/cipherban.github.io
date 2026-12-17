@@ -3,6 +3,38 @@ const navigation = document.getElementById("navigation");
 const headerNavigation = document.getElementById("header-navigation");
 const content = document.getElementById("page-content");
 
+content.addEventListener("click", event => {
+    const link = event.target.closest("a[href]");
+    if (!link || link.hasAttribute("download")) return;
+
+    let target;
+    try {
+        target = new URL(link.href, window.location.href);
+    } catch {
+        return;
+    }
+
+    if (target.origin !== window.location.origin) return;
+
+    const path = target.pathname;
+    const isArchiveAsset =
+        path.includes("/data/archive/") ||
+        path.includes("/archive/") &&
+        !/\.html?$/i.test(path);
+
+    if (!isArchiveAsset) return;
+
+    event.preventDefault();
+
+    const relativePath = path.replace(/^\//, "");
+    const viewerRoute =
+        "pages/file-viewer.html?file=" +
+        encodeURIComponent(relativePath) +
+        (target.search || "");
+
+    navigate(viewerRoute);
+});
+
 const siteNameElement = document.getElementById("site-name");
 const footerSiteNameElement = document.getElementById("footer-site-name");
 
@@ -447,14 +479,23 @@ function renderTree(items, parent) {
             );
 
         } else if (item.type === "file") {
-            const link = document.createElement("a");
+            const viewerRoute =
+                "pages/file-viewer.html?file=" +
+                encodeURIComponent(item.file);
 
+            const link = document.createElement("button");
+            link.type = "button";
             link.className = "nav-link";
-            link.href = item.file;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.innerHTML =
-                `${icons.file}<span>${item.title}</span>`;
+            link.dataset.page = viewerRoute;
+
+            const icon = document.createElement("span");
+            icon.innerHTML = icons.file;
+
+            const label = document.createElement("span");
+            label.textContent = item.title;
+
+            link.append(icon, label);
+            link.addEventListener("click", () => navigate(viewerRoute));
 
             container.appendChild(link);
         }
