@@ -172,6 +172,31 @@
         text-align: left;
     }
 }
+
+/* Refined public contact page */
+.contact-page { max-width: 1080px; margin: 0 auto; }
+.contact-header { max-width: 780px; margin-bottom: 30px; }
+.contact-header h1 { letter-spacing: -.025em; }
+.contact-header > p:last-child { max-width: 68ch; line-height: 1.8; }
+.contact-owner { align-items: center; padding: clamp(18px, 3vw, 26px); border-radius: 14px; }
+.contact-owner-photo { width: 104px; height: 104px; }
+.contact-owner-details h2 { font-size: 22px; }
+.contact-owner-details .contact-muted { margin: 5px 0; }
+.contact-section { margin-top: clamp(30px, 4vw, 42px); }
+.contact-section-title { font-size: 20px; margin-bottom: 14px; }
+.contact-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.contact-card { height: 100%; padding: 20px; border-radius: 12px; transition: border-color .18s ease, transform .18s ease; }
+.contact-card:hover { border-color: var(--muted-color); transform: translateY(-2px); }
+.contact-card-title { font-size: 16px; margin-bottom: 8px; }
+.contact-card .contact-link { display: inline-block; margin-top: 10px; font-weight: 600; }
+.contact-muted { line-height: 1.7; }
+.contact-public-note { max-width: 850px; margin-top: 30px; border-radius: 0 10px 10px 0; }
+@media (max-width: 600px) {
+ .contact-owner { align-items: center; }
+ .contact-owner-photo { width: 76px; height: 76px; }
+ .contact-card { padding: 17px; }
+}
+
 </style>
 
 <section class="contact-page" id="contact-page">
@@ -283,6 +308,7 @@
 
         if (name) details.appendChild(element("h2", "", name));
         if (role) details.appendChild(element("p", "contact-muted", role));
+        if (value(owner.location)) details.appendChild(element("p", "contact-muted", owner.location));
         if (organization) {
             details.appendChild(element("p", "contact-muted", organization));
         }
@@ -518,9 +544,9 @@
         renderMethods(contact.methods);
         renderAddresses(contact.addresses);
         renderLinkList("Websites", contact.websites);
-        renderLinkList("Social media", contact.socialLinks);
+        renderLinkList("Personal profiles", contact.socialLinks);
         renderHours(contact.hours);
-        renderLinkList("Additional links", contact.additionalLinks);
+        renderLinkList("CipherBan · Project presence", contact.additionalLinks);
 
         if (value(contact.publicNote)) {
             content.appendChild(
