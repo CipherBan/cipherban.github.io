@@ -164,6 +164,17 @@
     content: "";
 }
 
+.about-date-status {
+    margin: 5px 0 8px;
+    color: var(--muted-color);
+    font-size: 13px;
+}
+.about-milestone-link {
+    display: inline-block;
+    margin-top: 3px;
+    font-size: 14px;
+}
+
 .about-year {
     display: block;
     margin-bottom: 5px;
@@ -335,31 +346,62 @@
     }
 }
 
-    function renderHistory(history, parent) {
+    async function renderHistory(history, parent) {
         if (!history || typeof history !== "object") return;
 
         const wrapper = section(value(history.heading) || "History");
         addParagraph(wrapper, history.text);
 
-        if (Array.isArray(history.milestones) && history.milestones.length) {
+        let milestones = [];
+
+        try {
+            const response = await fetch("data/archive/folder/items.json", {
+                cache: "no-cache"
+            });
+            if (response.ok) {
+                const index = await response.json();
+                if (index && Array.isArray(index.items)) milestones = index.items;
+            }
+        } catch (error) {
+            console.warn("Unable to load detailed history records:", error);
+        }
+
+        if (!milestones.length && Array.isArray(history.milestones)) {
+            milestones = history.milestones;
+        }
+
+        if (milestones.length) {
             const timeline = element("div", "about-timeline");
 
-            history.milestones.forEach(item => {
+            milestones.forEach(item => {
                 if (!item || typeof item !== "object") return;
 
                 const milestone = element("div", "about-milestone");
 
-                if (value(item.year)) {
-                    milestone.appendChild(
-                        element("span", "about-year", item.year)
-                    );
-                }
+                const year = value(item.dateLabel) || String(item.year || "");
+                if (year) milestone.appendChild(element("span", "about-year", year));
 
                 if (value(item.title)) {
                     milestone.appendChild(element("h3", "", item.title));
                 }
 
                 addParagraph(milestone, item.description);
+
+                if (value(item.dateStatus)) {
+                    milestone.appendChild(element("p", "about-date-status", item.dateStatus));
+                }
+
+                if (value(item.html)) {
+                    const open = element("a", "about-link about-milestone-link", "View archived materials");
+                    open.href = "?page=" + encodeURI(item.html);
+                    open.addEventListener("click", event => {
+                        if (window.ArchiveApp && typeof window.ArchiveApp.navigate === "function") {
+                            event.preventDefault();
+                            window.ArchiveApp.navigate(item.html);
+                        }
+                    });
+                    milestone.appendChild(open);
+                }
 
                 if (milestone.children.length) timeline.appendChild(milestone);
             });
@@ -532,7 +574,7 @@
         parent.appendChild(wrapper);
     }
 
-    function render(data) {
+    async function render(data) {
         const about = data && data.about;
 
         if (!about || typeof about !== "object") {
@@ -546,7 +588,7 @@
 
         renderHero(about.archive || {}, content);
         renderOwner(about.owner, content);
-        renderHistory(about.history, content);
+        await renderHistory(about.history, content);
         renderOrganization(about.organization, content);
         renderCollection(about.collection, content);
         renderMission(about.mission, content);
@@ -571,7 +613,7 @@
             }
 
             const data = await response.json();
-            render(data);
+            await render(data);
         } catch (error) {
             console.error("About page error:", error);
 

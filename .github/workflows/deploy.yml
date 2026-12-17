@@ -6,6 +6,12 @@ on:
       - main
 
   workflow_dispatch:
+    inputs:
+      storage_ref:
+        description: "Branch, tag, or commit to use from the archive storage repository"
+        required: false
+        default: "main"
+        type: string
 
 permissions:
   contents: read
@@ -28,8 +34,9 @@ jobs:
       - name: Checkout archive storage
         env:
           STORAGE_REPO: ${{ vars.ARCHIVE_STORAGE_REPO }}
+          STORAGE_REF: ${{ github.event.inputs.storage_ref || 'main' }}
         run: |
-          git clone --depth 1 \
+          git clone --depth 1 --single-branch --branch "$STORAGE_REF" \
             "https://github.com/${STORAGE_REPO}.git" storage
 
       - name: Combine website and archive
