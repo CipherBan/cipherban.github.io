@@ -134,16 +134,63 @@
 }
 
 .search-result-image img {
+    display: block;
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    padding: 10px;
+    box-sizing: border-box;
     border: 1px solid var(--border-color, #ccc);
     border-radius: 8px;
+    background: var(--card-bg, transparent);
 }
 
-.search-result-placeholder {
+.search-file-type {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: min(100%, 190px);
+    height: 100%;
+    min-height: 110px;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 1px solid var(--border-color, #ccc);
+    border-radius: 9px;
+    background: var(--card-bg, transparent);
+    color: var(--text-color);
+}
+
+.search-file-type-icon {
+    font-family: Consolas, Monaco, monospace;
     font-size: 34px;
-    opacity: 0.35;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -2px;
+}
+
+.search-file-type-label {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: .8;
+}
+
+.search-file-type[data-kind="pdf"] .search-file-type-icon {
+    font-family: Arial, sans-serif;
+    font-size: 25px;
+    letter-spacing: 0;
+}
+
+.search-file-type[data-kind="code"] .search-file-type-icon {
+    color: var(--muted-color, currentColor);
+}
+
+.search-file-type[data-kind="file"] .search-file-type-icon {
+    font-size: 30px;
+    letter-spacing: 0;
 }
 
 .search-result-body {
@@ -396,6 +443,78 @@
         return tag;
     }
 
+    function getFileType(item) {
+        const path = String(item.filename || item.file || "");
+        let filename = path.split("/").pop() || "";
+        try {
+            filename = decodeURIComponent(filename);
+        } catch {}
+
+        const extension = (filename.match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase();
+        const metadataText = [
+            ...(item.tags || []),
+            ...(item.keywords || []),
+            item.title,
+            item.description,
+            item.searchText
+        ].filter(Boolean).join(" ").toLowerCase();
+
+        const known = {
+            php: { label: "PHP", icon: "</>", kind: "code" },
+            html: { label: "HTML", icon: "</>", kind: "code" },
+            htm: { label: "HTML", icon: "</>", kind: "code" },
+            css: { label: "CSS", icon: "{ }", kind: "code" },
+            js: { label: "JS", icon: "JS", kind: "code" },
+            mjs: { label: "JS", icon: "JS", kind: "code" },
+            json: { label: "JSON", icon: "{ }", kind: "code" },
+            pdf: { label: "PDF", icon: "PDF", kind: "pdf" },
+            txt: { label: "TXT", icon: "TXT", kind: "file" },
+            md: { label: "MD", icon: "MD", kind: "file" },
+            xml: { label: "XML", icon: "</>", kind: "code" },
+            svg: { label: "SVG", icon: "◇", kind: "file" },
+            png: { label: "PNG", icon: "▧", kind: "image" },
+            jpg: { label: "JPG", icon: "▧", kind: "image" },
+            jpeg: { label: "JPG", icon: "▧", kind: "image" },
+            gif: { label: "GIF", icon: "▧", kind: "image" },
+            webp: { label: "WEBP", icon: "▧", kind: "image" }
+        };
+
+        if (extension && known[extension]) return known[extension];
+
+        const matches = [
+            ["php", /\bphp\b|php template/],
+            ["html", /\bhtml\b|index\.html/],
+            ["css", /\bcss\b|stylesheet/],
+            ["js", /\bjavascript\b|\bjs\b/],
+            ["pdf", /\bpdf\b|portable document/]
+        ];
+
+        for (const [type, pattern] of matches) {
+            if (pattern.test(metadataText)) return known[type];
+        }
+
+        return { label: "FILE", icon: "▤", kind: "file" };
+    }
+
+    function createFileTypeTile(item) {
+        const type = getFileType(item);
+        const tile = document.createElement("div");
+        tile.className = "search-file-type";
+        tile.dataset.kind = type.kind;
+        tile.setAttribute("aria-label", type.label + " file");
+
+        const icon = document.createElement("span");
+        icon.className = "search-file-type-icon";
+        icon.textContent = type.icon;
+
+        const label = document.createElement("span");
+        label.className = "search-file-type-label";
+        label.textContent = type.label;
+
+        tile.append(icon, label);
+        return tile;
+    }
+
     function createCard(item) {
         const card = document.createElement("article");
         card.className = "search-result-card";
@@ -409,13 +528,7 @@
             image.loading = "lazy";
 
             image.addEventListener("error", () => {
-                imageArea.replaceChildren();
-
-                const placeholder = document.createElement("span");
-                placeholder.className = "search-result-placeholder";
-                placeholder.textContent = "▧";
-
-                imageArea.appendChild(placeholder);
+                imageArea.replaceChildren(createFileTypeTile(item));
             }, { once: true });
 
             image.src = new URL(
@@ -425,10 +538,7 @@
 
             imageArea.appendChild(image);
         } else {
-            const placeholder = document.createElement("span");
-            placeholder.className = "search-result-placeholder";
-            placeholder.textContent = "▧";
-            imageArea.appendChild(placeholder);
+            imageArea.appendChild(createFileTypeTile(item));
         }
 
         const body = document.createElement("div");
