@@ -835,7 +835,10 @@ body {
     width: 52px;
     height: 52px;
     flex-shrink: 0;
-    object-fit: cover;
+    object-fit: contain;
+    padding: 6px;
+    box-sizing: border-box;
+    background: var(--surface-bg);
     border-radius: 7px;
     border: 1px solid var(--soft-border);
 }
