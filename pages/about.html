@@ -110,6 +110,8 @@
     min-width: 0;
 }
 
+.about-owner-subheading { margin: 14px 0 4px; font-size: 15px; }
+.about-owner-subheading:first-child { margin-top: 0; }
 .about-owner-role {
     margin: 0 0 12px;
     color: var(--muted-color);
@@ -498,7 +500,17 @@
             );
         }
 
-        addParagraph(details, owner.biography);
+        if (Array.isArray(owner.biographySections) && owner.biographySections.length) {
+            owner.biographySections.forEach(item => {
+                if (!item || typeof item !== "object") return;
+                if (value(item.heading)) {
+                    details.appendChild(element("h4", "about-owner-subheading", item.heading));
+                }
+                addParagraph(details, item.text);
+            });
+        } else {
+            addParagraph(details, owner.biography);
+        }
         addParagraph(details, owner.location);
 
         const website = link("Visit website", owner.website);
