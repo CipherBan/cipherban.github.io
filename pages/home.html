@@ -338,8 +338,14 @@
                 ...(item.keywords || [])
             ].filter(Boolean).join(" ").toLowerCase();
 
-            if (/trademark|intellectual property|cipherban/.test(text)) {
+            if (/trademark|intellectual property/.test(text)) {
                 return { icon: "™", label: "TRADEMARK" };
+            }
+            if (/trademark|intellectual property|internet archive/.test(text)) {
+                return { icon: "ARCHIVE", label: "URL LINK" };
+            }
+            if (/trademark|intellectual property|portable document format/.test(text)) {
+                return { icon: "PDF", label: "DOCUMENT" };
             }
             if (/\bphp\b/.test(text)) return { icon: "</>", label: "PHP" };
             if (/\bpdf\b|domain registration|placeholder/.test(text)) {
