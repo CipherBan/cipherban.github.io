@@ -3,9 +3,98 @@ const navigation = document.getElementById("navigation");
 const headerNavigation = document.getElementById("header-navigation");
 const content = document.getElementById("page-content");
 
+const mediaModal = document.getElementById("archive-media-modal");
+const mediaImage = document.getElementById("archive-media-image");
+const mediaCaption = document.getElementById("archive-media-caption");
+const mediaDownload = document.getElementById("archive-media-download");
+const mediaClose = document.getElementById("archive-media-close");
+
+function canonicalArchivePath(rawPath) {
+    let decoded;
+    try {
+        decoded = rawPath.split("/").map(part => decodeURIComponent(part)).join("/");
+    } catch {
+        return null;
+    }
+
+    decoded = decoded.replace(/\\\\/g, "/").trim().replace(/^\/+/, "");
+    decoded = decoded.replace(/^my\s+archive\//i, "");
+    const lower = decoded.toLowerCase();
+    const dataIndex = lower.indexOf("data/archive/");
+    const archiveIndex = lower.indexOf("archive/");
+    if (dataIndex >= 0) decoded = decoded.slice(dataIndex);
+    else if (archiveIndex >= 0) decoded = decoded.slice(archiveIndex);
+    else return null;
+
+    const segments = decoded.split("/");
+    if (segments.some(part => !part || part === "." || part === "..")) return null;
+    const filename = segments[segments.length - 1];
+    const normalized = value => value.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const known = new Map([
+        [normalized("6-11-2024-retro-style-sketch.jpg"), "6-11-2024-retro-style-sketch.jpg"],
+        [normalized("11_11_2024_logo.png"), "11_11_2024_logo.png"],
+        [normalized("7_10_2024_author-php.php"), "7_10_2024_author-php.php"],
+        [normalized("10-20-2024-aprox-domain_placeholder_PDF.pdf"), "10-20-2024-aprox-domain_placeholder_PDF.pdf"],
+        [normalized("12-15-2024-nginx-index.html"), "12-15-2024-nginx-index.html"]
+    ]);
+    if (known.has(normalized(filename))) segments[segments.length - 1] = known.get(normalized(filename));
+    return segments.join("/");
+}
+
+function archiveAssetUrl(path) {
+    return new URL(path.split("/").map(encodeURIComponent).join("/"), document.baseURI).href;
+}
+
+function openArchiveImage(path, altText = "") {
+    const canonical = canonicalArchivePath(path);
+    if (!canonical || !/\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(canonical)) return false;
+    const url = archiveAssetUrl(canonical);
+    mediaImage.onload = () => mediaModal.classList.add("is-open");
+    mediaImage.onerror = () => {
+        mediaImage.removeAttribute("src");
+        mediaCaption.textContent = "The image could not be loaded. Please check that the archive file is available.";
+        mediaModal.classList.add("is-open");
+    };
+    mediaImage.alt = altText || canonical.split("/").pop();
+    mediaCaption.textContent = canonical.split("/").pop();
+    mediaDownload.href = url;
+    mediaImage.src = url;
+    mediaModal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("archive-media-open");
+    mediaClose.focus();
+    return true;
+}
+
+function closeArchiveImage() {
+    mediaModal.classList.remove("is-open");
+    mediaModal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("archive-media-open");
+    mediaImage.removeAttribute("src");
+}
+
+function downloadArchiveAsset(path) {
+    const canonical = canonicalArchivePath(path);
+    if (!canonical) return false;
+    const anchor = document.createElement("a");
+    anchor.href = archiveAssetUrl(canonical);
+    anchor.download = canonical.split("/").pop();
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    return true;
+}
+
+mediaClose.addEventListener("click", closeArchiveImage);
+mediaModal.addEventListener("click", event => {
+    if (event.target === mediaModal) closeArchiveImage();
+});
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && mediaModal.classList.contains("is-open")) closeArchiveImage();
+});
+
 content.addEventListener("click", event => {
     const link = event.target.closest("a[href]");
-    if (!link || link.hasAttribute("download")) return;
+    if (!link) return;
 
     let target;
     try {
@@ -13,25 +102,35 @@ content.addEventListener("click", event => {
     } catch {
         return;
     }
-
     if (target.origin !== window.location.origin) return;
 
     const path = target.pathname;
     const isArchiveAsset =
         path.includes("/data/archive/") ||
-        path.includes("/archive/") &&
-        !/\.html?$/i.test(path);
-
+        path.includes("/archive/") && !/\.html?$/i.test(path);
     if (!isArchiveAsset) return;
 
-    event.preventDefault();
+    const ext = (path.match(/\.([^.]+)$/) || [, ""])[1].toLowerCase();
+    const rawPath = path.replace(/^\//, "");
+    if (["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp"].includes(ext)) {
+        event.preventDefault();
+        const alt = link.querySelector("img")?.alt || link.textContent.trim();
+        openArchiveImage(rawPath, alt);
+        return;
+    }
+    if (ext === "pdf") {
+        event.preventDefault();
+        downloadArchiveAsset(rawPath);
+        return;
+    }
+    if (link.hasAttribute("download")) return;
 
-    const relativePath = path.replace(/^\//, "");
+    event.preventDefault();
+    const relativePath = canonicalArchivePath(rawPath) || rawPath;
     const viewerRoute =
         "pages/file-viewer.html?file=" +
         encodeURIComponent(relativePath) +
         (target.search || "");
-
     navigate(viewerRoute);
 });
 
@@ -479,14 +578,9 @@ function renderTree(items, parent) {
             );
 
         } else if (item.type === "file") {
-            const viewerRoute =
-                "pages/file-viewer.html?file=" +
-                encodeURIComponent(item.file);
-
             const link = document.createElement("button");
             link.type = "button";
             link.className = "nav-link";
-            link.dataset.page = viewerRoute;
 
             const icon = document.createElement("span");
             icon.innerHTML = icons.file;
@@ -495,7 +589,16 @@ function renderTree(items, parent) {
             label.textContent = item.title;
 
             link.append(icon, label);
-            link.addEventListener("click", () => navigate(viewerRoute));
+            link.addEventListener("click", () => {
+                const extension = (item.file.match(/\.([^.]+)$/) || [, ""])[1].toLowerCase();
+                if (["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp"].includes(extension)) {
+                    openArchiveImage(item.file, item.title);
+                } else if (extension === "pdf") {
+                    downloadArchiveAsset(item.file);
+                } else {
+                    navigate("pages/file-viewer.html?file=" + encodeURIComponent(item.file));
+                }
+            });
 
             container.appendChild(link);
         }
