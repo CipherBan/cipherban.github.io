@@ -65,16 +65,22 @@
     sourcePath = sourcePath.replace(/^archive\//i, "archive/");
     sourcePath = sourcePath.replace(/^data\/archive\/folder\/media\//i, "data/archive/folder/media/");
 
-    const legacyMediaAliases = {
-      "6 11 2024 retro style sketch.jpg": "6-11-2024-retro-style-sketch.jpg",
-      "11 11 2024 logo.png": "11_11_2024_logo.png",
-      "7 10 2024 author php.php": "7_10_2024_author-php.php",
-      "10 20 2024 aprox domain placeholder pdf.pdf": "10-20-2024-aprox-domain_placeholder_PDF.pdf",
-      "12 15 2024 nginx index.html": "12-15-2024-nginx-index.html"
-    };
-    const aliasKey = sourcePath.split("/").pop().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
-    if (legacyMediaAliases[aliasKey]) {
-      sourcePath = sourcePath.slice(0, sourcePath.lastIndexOf("/") + 1) + legacyMediaAliases[aliasKey];
+    // Match legacy display names independently of spaces, underscores,
+    // hyphens, capitalization, or repeated separators. The canonical values
+    // below are the exact filenames stored in my-storage.
+    const normalizeFilename = value =>
+      value.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const legacyMediaAliases = new Map([
+      [normalizeFilename("6-11-2024-retro-style-sketch.jpg"), "6-11-2024-retro-style-sketch.jpg"],
+      [normalizeFilename("11_11_2024_logo.png"), "11_11_2024_logo.png"],
+      [normalizeFilename("7_10_2024_author-php.php"), "7_10_2024_author-php.php"],
+      [normalizeFilename("10-20-2024-aprox-domain_placeholder_PDF.pdf"), "10-20-2024-aprox-domain_placeholder_PDF.pdf"],
+      [normalizeFilename("12-15-2024-nginx-index.html"), "12-15-2024-nginx-index.html"]
+    ]);
+    const requestedFilename = sourcePath.split("/").pop();
+    const canonicalFilename = legacyMediaAliases.get(normalizeFilename(requestedFilename));
+    if (canonicalFilename) {
+      sourcePath = sourcePath.slice(0, sourcePath.lastIndexOf("/") + 1) + canonicalFilename;
     }
 
     // Decode each segment once for validation; reject traversal and schemes.
@@ -135,12 +141,8 @@
       image.alt = filename;
       stage.replaceChildren(image);
     } else if (extension === "pdf") {
-      description.textContent = "PDF preview with browser editing controls hidden where supported. Use the original download if your device does not display the document clearly.";
-      const frame = document.createElement("iframe");
-      frame.title = "PDF document preview: " + filename;
-      frame.setAttribute("loading", "lazy");
-      frame.src = fileUrl.href + "#toolbar=0&navpanes=0&scrollbar=0&view=FitH";
-      stage.replaceChildren(frame);
+      description.textContent = "PDF file. Use the original-file links above to open or download it with a PDF reader on your device.";
+      showMessage("This archive does not embed PDF files in the page. Open the original file in a PDF reader or download it to avoid inconsistent browser preview and editing controls.");
     } else if (audioTypes.includes(extension)) {
       description.textContent = "Audio file. Playback is handled by the browser.";
       const audio = document.createElement("audio");
