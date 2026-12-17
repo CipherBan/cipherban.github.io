@@ -222,7 +222,7 @@
                 <h3>Archive repositories</h3>
                 ${externalLink("Website repository", "https://github.com/konstantinekadaria/my-archive")}
                 ${externalLink("Storage repository", "https://github.com/konstantinekadaria/my-storage")}
-                <p>The GitHub organization is preserved; no public repositories have been published there yet.</p>
+                
             </section>
         `;
     }
