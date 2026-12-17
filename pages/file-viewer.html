@@ -48,12 +48,34 @@
     const route = outerParams.get("page") || "";
     const routeQuery = route.includes("?") ? route.slice(route.indexOf("?") + 1) : "";
     const nestedParams = new URLSearchParams(routeQuery);
-    let sourcePath = nestedParams.get("file") || outerParams.get("file") || "";
+    const getParamIgnoreCase = (params, key) => {
+      for (const [name, value] of params.entries()) {
+        if (name.toLowerCase() === key.toLowerCase()) return value;
+      }
+      return "";
+    };
+    let sourcePath = getParamIgnoreCase(nestedParams, "file") ||
+                     getParamIgnoreCase(outerParams, "file") || "";
 
     sourcePath = sourcePath.trim().replace(/\\/g, "/").replace(/^\/+/, "");
+    // Accept older display-name paths such as "My Archive/Data/Archive/..."
+    // and map their folder prefix to the actual published archive directory.
     sourcePath = sourcePath.replace(/^my\s+archive\//i, "");
     sourcePath = sourcePath.replace(/^data\/archive\//i, "data/archive/");
     sourcePath = sourcePath.replace(/^archive\//i, "archive/");
+    sourcePath = sourcePath.replace(/^data\/archive\/folder\/media\//i, "data/archive/folder/media/");
+
+    const legacyMediaAliases = {
+      "6 11 2024 retro style sketch.jpg": "6-11-2024-retro-style-sketch.jpg",
+      "11 11 2024 logo.png": "11_11_2024_logo.png",
+      "7 10 2024 author php.php": "7_10_2024_author-php.php",
+      "10 20 2024 aprox domain placeholder pdf.pdf": "10-20-2024-aprox-domain_placeholder_PDF.pdf",
+      "12 15 2024 nginx index.html": "12-15-2024-nginx-index.html"
+    };
+    const aliasKey = sourcePath.split("/").pop().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+    if (legacyMediaAliases[aliasKey]) {
+      sourcePath = sourcePath.slice(0, sourcePath.lastIndexOf("/") + 1) + legacyMediaAliases[aliasKey];
+    }
 
     // Decode each segment once for validation; reject traversal and schemes.
     const decodedSegments = sourcePath.split("/").map(segment => {
