@@ -447,14 +447,23 @@ function renderTree(items, parent) {
             );
 
         } else if (item.type === "file") {
-            const link = document.createElement("a");
+            const viewerRoute =
+                "pages/file-viewer.html?file=" +
+                encodeURIComponent(item.file);
 
+            const link = document.createElement("button");
+            link.type = "button";
             link.className = "nav-link";
-            link.href = item.file;
-            link.target = "_blank";
-            link.rel = "noopener noreferrer";
-            link.innerHTML =
-                `${icons.file}<span>${item.title}</span>`;
+            link.dataset.page = viewerRoute;
+
+            const icon = document.createElement("span");
+            icon.innerHTML = icons.file;
+
+            const label = document.createElement("span");
+            label.textContent = item.title;
+
+            link.append(icon, label);
+            link.addEventListener("click", () => navigate(viewerRoute));
 
             container.appendChild(link);
         }
