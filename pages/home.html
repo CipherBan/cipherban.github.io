@@ -342,10 +342,7 @@
                 return { icon: "™", label: "TRADEMARK" };
             }
             if (/trademark|intellectual property|internet archive/.test(text)) {
-                return { icon: "ARCHIVE", label: "URL LINK" };
-            }
-            if (/trademark|intellectual property|portable document format/.test(text)) {
-                return { icon: "PDF", label: "DOCUMENT" };
+                return { icon: "URL", label: "WEB ARCHIVE" };
             }
             if (/\bphp\b/.test(text)) return { icon: "</>", label: "PHP" };
             if (/\bpdf\b|domain registration|placeholder/.test(text)) {
