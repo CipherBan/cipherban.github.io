@@ -144,6 +144,7 @@
         const ownerRole = owner.role || contactOwner.role || "";
         const ownerPhoto = safeUrl(owner.photo || contactOwner.photo || "");
         const archiveImage = safeUrl(archive.image || "");
+        const archivePublicName = "CipherBan Project Archive";
 
         const email = Array.isArray(contact.methods)
             ? contact.methods.find(method =>
@@ -167,15 +168,15 @@
                 <div class="wiki-identity">
                     ${archiveImage
                         ? `<img src="${escapeHTML(archiveImage)}"
-                                alt="${escapeHTML(archive.name || "Archive")}">`
+                                alt="${escapeHTML(archivePublicName)}">`
                         : ""}
                     <div>
-                        <strong>${escapeHTML(archive.name || "Archive")}</strong>
-                        <p>${escapeHTML(archive.type || "Digital collection")}</p>
+                        <strong>${escapeHTML(archivePublicName)}</strong>
+                        <p>CipherBan project archive</p>
                     </div>
                 </div>
-                ${archive.description
-                    ? `<p>${escapeHTML(archive.description)}</p>`
+                ${archive.subtitle
+                    ? `<p>${escapeHTML(archive.subtitle)}</p>`
                     : ""}
             </section>
 
@@ -219,14 +220,7 @@
                 </section>
             ` : ""}
 
-            ${organization.name ? `
-                <section class="wiki-block">
-                    <h3>Organization</h3>
-                    <strong>${escapeHTML(organization.name)}</strong>
-                    <p>${escapeHTML(organization.type)}</p>
-                    ${externalLink("Organization website", organization.website)}
-                </section>
-            ` : ""}
+            
 
             <section class="wiki-block">
                 <h3>Explore</h3>
@@ -236,18 +230,17 @@
                 ${routeLink("Contact information", "pages/contacts.html")}
             </section>
 
-            ${emailLink ? `
-                <section class="wiki-block">
-                    <h3>Contact</h3>
-                    ${emailLink}
-                </section>
-            ` : ""}
+            
 
             <section class="wiki-block">
-                <h3>GitHub repository</h3>
+                <h3>Project links</h3>
+                ${externalLink("CipherBan website", "https://cipherban.pages.dev/")}
+                ${externalLink("CipherBan on LinkedIn", "https://www.linkedin.com/company/cipherban?trk=public_profile_topcard-current-company")}
+                ${externalLink("CipherBan on GitHub", "https://github.com/CipherBan")}
+                <h3>Archive repositories</h3>
                 ${externalLink("Website repository", "https://github.com/konstantinekadaria/my-archive")}
                 ${externalLink("Storage repository", "https://github.com/konstantinekadaria/my-storage")}
-                <p>Repository details and live activity can be added later.</p>
+                <p>The GitHub organization is preserved; no public repositories have been published there yet.</p>
             </section>
         `;
     }
