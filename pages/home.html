@@ -299,27 +299,21 @@
             }
         };
 
-        const uniqueItems = list => {
-            const files = new Set();
-            const thumbnails = new Set();
-            return list.filter(item => {
-                const file = String(item.file || "");
-                const thumbnail = imageKey(item.thumbnail);
-                if (files.has(file) || (thumbnail && thumbnails.has(thumbnail))) return false;
-                files.add(file);
-                if (thumbnail) thumbnails.add(thumbnail);
-                return true;
-            });
-        };
+const uniqueItems = list => {
+    const files = new Set();
+
+    return list.filter(item => {
+        const file = String(item.file || "");
+
+        if (!file || files.has(file)) return false;
+
+        files.add(file);
+        return true;
+    });
+};
 
         const featured = uniqueItems(items.filter(item => item.featured === true))
             .slice(0, Number(home.featured?.limit) || 4);
-
-        const reservedImages = new Set([
-            imageKey(welcome.image),
-            imageKey(archive.image)
-        ].filter(Boolean));
-        const usedCardImages = new Set(reservedImages);
 
         const moreItems = uniqueItems(items
             .filter(item => item.featured !== true)
@@ -357,44 +351,45 @@
             return { icon: "▤", label: "ARCHIVE RECORD" };
         };
 
-        const cardVisual = item => {
-            const key = imageKey(item.thumbnail);
-            if (key && !usedCardImages.has(key)) {
-                usedCardImages.add(key);
-                return '<div class="home-card-visual">' +
-                    image(item.thumbnail, item.title) + '</div>';
-            }
+const cardVisual = item => {
+    if (item.thumbnail) {
+        let thumbnailUrl;
 
-            const tile = fileTile(item);
-            return '<div class="home-card-visual">' +
-                '<div class="home-file-tile" aria-label="' + esc(tile.label) + '">' +
-                '<span class="home-file-tile-icon">' + esc(tile.icon) + '</span>' +
-                '<span class="home-file-tile-label">' + esc(tile.label) + '</span>' +
-                '</div></div>';
-        };
+        try {
+            thumbnailUrl = new URL(
+                item.thumbnail,
+                document.baseURI
+            ).href;
+        } catch {
+            thumbnailUrl = "";
+        }
 
-        const card = item => 
-            '<article class="home-card">' +
-                cardVisual(item) +
-                '<h3>' + esc(item.title) + '</h3>' +
-                (item.date ? '<p>' + esc(item.date) + '</p>' : '') +
-                '<p>' + esc(item.description) + '</p>' +
-                '<button type="button" data-file="' + esc(item.file) + '">Open item</button>' +
-            '</article>';
-
-        const section = (settings, fallback, items) => {
-            if (settings.enabled === false || !items.length) return "";
-
+        if (thumbnailUrl) {
             return `
-                <section class="home-section">
-                    <h2>${esc(settings.heading || fallback)}</h2>
-                    <p>${esc(settings.description)}</p>
-                    <div class="home-grid">
-                        ${items.map(card).join("")}
-                    </div>
-                </section>
+                <div class="home-card-visual">
+                    <img
+                        src="${esc(thumbnailUrl)}"
+                        alt="${esc(item.title)}"
+                        loading="lazy"
+                        data-item-file="${esc(item.file)}"
+                    >
+                </div>
             `;
-        };
+        }
+    }
+
+    const tile = fileTile(item);
+
+    return `
+        <div class="home-card-visual">
+            <div class="home-file-tile"
+                 aria-label="${esc(tile.label)}">
+                <span class="home-file-tile-icon">${esc(tile.icon)}</span>
+                <span class="home-file-tile-label">${esc(tile.label)}</span>
+            </div>
+        </div>
+    `;
+};
 
         root.innerHTML = `
             ${welcome.enabled !== false ? `
@@ -446,6 +441,33 @@
                 </section>
             ` : ""}
         `;
+// Show a file-type tile if an image fails to load.
+root.querySelectorAll(".home-card-visual img").forEach(img => {
+    img.addEventListener("error", () => {
+        const item = [...featured, ...moreItems].find(
+            entry => entry.file === img.dataset.itemFile
+        );
+
+        if (!item) return;
+
+        const tile = fileTile(item);
+
+        const fallback = document.createElement("div");
+        fallback.className = "home-file-tile";
+        fallback.setAttribute("aria-label", tile.label);
+
+        const icon = document.createElement("span");
+        icon.className = "home-file-tile-icon";
+        icon.textContent = tile.icon;
+
+        const label = document.createElement("span");
+        label.className = "home-file-tile-label";
+        label.textContent = tile.label;
+
+        fallback.append(icon, label);
+        img.parentElement.replaceChildren(fallback);
+    }, { once: true });
+});
     }
 
     root.addEventListener("click", event => {
