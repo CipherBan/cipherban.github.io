@@ -324,32 +324,66 @@ const uniqueItems = list => {
             })))
             .slice(0, Number(home.recent?.limit) || 3);
 
-        const fileTile = item => {
-            const text = [
-                item.title,
-                item.filename,
-                ...(item.tags || []),
-                ...(item.keywords || [])
-            ].filter(Boolean).join(" ").toLowerCase();
+const fileTile = item => {
+    const path = String(item.filename || item.file || "");
+    let filename = path.split("/").pop() || "";
 
-            if (/trademark|intellectual property/.test(text)) {
-                return { icon: "™", label: "TRADEMARK" };
-            }
-            if (/trademark|intellectual property|internet archive/.test(text)) {
-                return { icon: "URL", label: "WEB ARCHIVE" };
-            }
-            if (/\bphp\b/.test(text)) return { icon: "</>", label: "PHP" };
-            if (/\bpdf\b|domain registration|placeholder/.test(text)) {
-                return { icon: "PDF", label: "DOCUMENT" };
-            }
-            if (/\bhtml?\b|nginx|website sample/.test(text)) {
-                return { icon: "</>", label: "HTML" };
-            }
-            if (/logo|visual identity/.test(text)) return { icon: "◇", label: "LOGO" };
-            if (/\bcss\b/.test(text)) return { icon: "{ }", label: "CSS" };
-            if (/javascript|\bjs\b/.test(text)) return { icon: "JS", label: "JAVASCRIPT" };
-            return { icon: "▤", label: "ARCHIVE RECORD" };
-        };
+    try {
+        filename = decodeURIComponent(filename);
+    } catch {}
+
+    const extension = (
+        filename.match(/\.([a-z0-9]+)$/i) || []
+    )[1]?.toLowerCase();
+
+    const metadataText = [
+        ...(item.tags || []),
+        ...(item.keywords || []),
+        item.title,
+        item.description,
+        item.searchText
+    ].filter(Boolean).join(" ").toLowerCase();
+
+    const known = {
+        php: { label: "PHP", icon: "</>" },
+        html: { label: "HTML", icon: "</>" },
+        htm: { label: "HTML", icon: "</>" },
+        css: { label: "CSS", icon: "{ }" },
+        js: { label: "JS", icon: "JS" },
+        mjs: { label: "JS", icon: "JS" },
+        json: { label: "JSON", icon: "{ }" },
+        pdf: { label: "PDF", icon: "PDF" },
+        txt: { label: "TXT", icon: "TXT" },
+        md: { label: "MD", icon: "MD" },
+        xml: { label: "XML", icon: "</>" },
+        svg: { label: "SVG", icon: "◇" },
+        png: { label: "PNG", icon: "▧" },
+        jpg: { label: "JPG", icon: "▧" },
+        jpeg: { label: "JPG", icon: "▧" },
+        gif: { label: "GIF", icon: "▧" },
+        webp: { label: "WEBP", icon: "▧" }
+    };
+
+    if (extension && known[extension]) {
+        return known[extension];
+    }
+
+    const matches = [
+        ["php", /\bphp\b|php template/],
+        ["html", /\bhtml\b|index\.html/],
+        ["css", /\bcss\b|stylesheet/],
+        ["js", /\bjavascript\b|\bjs\b/],
+        ["pdf", /\bpdf\b|portable document/]
+    ];
+
+    for (const [type, pattern] of matches) {
+        if (pattern.test(metadataText)) {
+            return known[type];
+        }
+    }
+
+    return { label: "FILE", icon: "▤" };
+};
 
 const cardVisual = item => {
     if (item.thumbnail) {
