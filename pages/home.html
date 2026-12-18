@@ -391,6 +391,35 @@ const cardVisual = item => {
     `;
 };
 
+const section = (config, defaultHeading, list) => {
+    if (config.enabled === false) return "";
+
+    const heading = config.heading || defaultHeading;
+    const description = config.description || "";
+
+    return `
+        <section class="home-section">
+            <h2>${esc(heading)}</h2>
+            ${description ? `<p>${esc(description)}</p>` : ""}
+            <div class="home-grid">
+                ${list.map(item => `
+                    <article class="home-card">
+                        ${cardVisual(item)}
+                        <h3>${esc(item.title || "Untitled")}</h3>
+                        <p>${esc(item.description || "")}</p>
+                        <button
+                            type="button"
+                            data-file="${esc(item.file)}"
+                        >
+                            View Record
+                        </button>
+                    </article>
+                `).join("")}
+            </div>
+        </section>
+    `;
+};
+        
         root.innerHTML = `
             ${welcome.enabled !== false ? `
                 <section class="home-welcome">
