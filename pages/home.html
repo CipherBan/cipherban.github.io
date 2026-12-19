@@ -460,8 +460,13 @@ const section = (config, defaultHeading, list) => {
                 <section class="home-welcome">
                     <h1>${esc(welcome.heading || "Welcome to the CipherBan Project Archive")}</h1>
                     <div class="home-welcome-grid">
-                        <div class="home-owner-portrait">
-                            ${image(owner.photo || welcome.image, owner.name ? owner.name + " — archive owner" : "Archive owner")}
+                        <div class="home-hero-image">
+                            <div class="home-owner-portrait">
+                                ${image(owner.photo || welcome.image, owner.name ? owner.name + " — archive owner" : "Archive owner")}
+                            </div>
+                            <div class="home-project-image">
+                                ${image(owner.photo || welcome.image, owner.name ? owner.name + " — archive owner" : "Archive owner")}
+                            </div>
                         </div>
                         <div class="home-welcome-copy">
                             <p class="home-welcome-kicker">An independent digital archive</p>
