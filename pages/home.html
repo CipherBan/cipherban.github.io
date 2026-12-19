@@ -27,6 +27,10 @@
     align-items: stretch;
 }
 
+.home-welcome-images {
+    overflow: hidden;
+}
+
 #archive-home .home-project-image {
     border-radius: 11px;
 }
@@ -469,7 +473,7 @@ const section = (config, defaultHeading, list) => {
                 <section class="home-welcome">
                     <h1>${esc(welcome.heading || "Welcome to the CipherBan Project Archive")}</h1>
                     <div class="home-welcome-grid">
-                        <div class="main-hero-image">
+                        <div class="home-welcome-images">
                             <div class="home-project-image">
                                 <img src="https://konstantinekadaria.github.io/my-archive/data/archive/folder/media/cbarch.png">
                             </div>
