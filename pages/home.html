@@ -29,15 +29,22 @@
 
 .home-welcome-images {
     overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+    justify-content: center;
 }
 
 #archive-home .home-project-image {
-    border-radius: 11px;
+    padding: 0 4px;
+    border-bottom: 2px solid #ddd;
 }
 
 #archive-home .home-project-image img {
     filter: saturate(0);
     padding: 0;
+    max-width: 100%;
+    margin-bottom: -15px;
 }
 
 #archive-home .home-owner-portrait {
@@ -47,7 +54,6 @@
     border: none;
     border-radius: 11px;
     background: var(--hover-bg);
-    margin: 15px 0;
 }
 
 #archive-home .home-owner-portrait img {
