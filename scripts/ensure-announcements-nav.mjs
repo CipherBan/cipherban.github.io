@@ -2,7 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 
 const path = "data/pages.json";
 const page = {
-    title: "Announcements",
+    title: "News",
     type: "page",
     file: "pages/announcements.html"
 };
@@ -19,7 +19,7 @@ async function main() {
     data.navigation.unshift(page);
 
     await writeFile(path, JSON.stringify(data, null, 2) + "\n");
-    console.log("Official Announcements page added to navigation.");
+    console.log("Official News page added to navigation.");
 }
 
 main().catch(error => {
