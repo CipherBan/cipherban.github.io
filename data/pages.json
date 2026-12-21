@@ -1,6 +1,11 @@
 {
   "navigation": [
     {
+      "title": "Announcements",
+      "type": "page",
+      "file": "pages/announcements.html"
+    },
+    {
       "title": "Search",
       "type": "page",
       "file": "pages/search.html"
