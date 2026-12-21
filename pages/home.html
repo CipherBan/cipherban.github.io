@@ -7,143 +7,78 @@
     color: var(--text-color);
 }
 
-#archive-home .home-welcome {
-    margin-bottom: 28px;
-    padding: clamp(18px, 3vw, 30px);
+#archive-home .home-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 1.05fr);
+    gap: clamp(24px, 5vw, 56px);
+    align-items: center;
+    padding: clamp(20px, 4vw, 42px);
     border: 1px solid var(--soft-border);
     border-radius: 14px;
     background: var(--surface-bg);
 }
-
-#archive-home .home-welcome h1 {
-    margin: 0 0 24px;
-    font-size: clamp(2rem, 4vw, 3.25rem);
-    line-height: 1.08;
-    letter-spacing: -.045em;
-}
-
-#archive-home .home-welcome-grid {
-    display: grid;
-    grid-template-columns: minmax(0, .85fr) minmax(0, 1.5fr);
-    gap: clamp(18px, 3vw, 30px);
-    align-items: stretch;
-}
-
-.home-welcome-images {
-    min-width: 0;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    justify-content: center;
-}
-
-#archive-home .home-project-image {
-    padding: 0 4px;
-    border-bottom: 2px solid #ddd;
-}
-
-#archive-home .home-project-image img {
-    filter: brightness(1.2);
-    padding: 0;
-    max-width: 100%;
-    margin-bottom: -20px;
-}
-
-#archive-home .home-owner-portrait {
-    min-height: 290px;
-    height: fit-content;
-    overflow: hidden;
-    border: none;
-    border-radius: 11px;
-    background: var(--hover-bg);
-}
-
-#archive-home .home-owner-portrait img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 290px;
-    max-height: 380px;
-    object-fit: cover;
-    object-position: center;
-    padding: 0;
-    box-sizing: border-box;
-    filter: brightness(1.2) saturate(0);
-}
-
-#archive-home .home-welcome-copy {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: flex-start;
-    min-width: 0;
-    padding: 8px 0;
-}
-
-#archive-home .home-welcome-kicker {
-    margin: 0 0 12px;
+#archive-home .home-hero-copy { min-width: 0; }
+#archive-home .home-hero-kicker {
+    margin: 0 0 14px;
+    color: var(--muted-color);
     font-size: 11px;
     font-weight: 700;
     letter-spacing: .17em;
     text-transform: uppercase;
-    color: var(--muted-color);
 }
-
-#archive-home .home-welcome-copy h2 {
-    margin: 0 0 12px;
-    font-size: clamp(1.25rem, 2vw, 1.7rem);
-    line-height: 1.25;
-}
-
-#archive-home .home-welcome-copy p {
-    max-width: 66ch;
+#archive-home .home-hero h1 {
     margin: 0 0 16px;
+    font-size: clamp(2.2rem, 5vw, 4rem);
+    line-height: 1.04;
+    letter-spacing: -.045em;
 }
-
-#archive-home .home-welcome-actions {
+#archive-home .home-hero-copy > p:not(.home-hero-kicker) {
+    max-width: 54ch;
+    margin: 0;
+    line-height: 1.75;
+}
+#archive-home .home-hero-actions {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: 10px;
-    margin-top: 8px;
+    margin-top: 24px;
 }
-
-#archive-home .home-welcome-actions button {
-    margin: 0;
-    min-height: 44px;
-    padding: 10px 18px;
-}
-
-#archive-home .home-welcome-actions button:first-child {
+#archive-home .home-hero-actions button { margin: 0; min-height: 44px; }
+#archive-home .home-hero-actions button:first-child {
     background: var(--text-color);
     color: var(--surface-bg);
     border-color: var(--text-color);
 }
-
-@media (max-width: 760px) {
-    #archive-home .home-welcome-grid {
-        grid-template-columns: 1fr;
-    }
-
-    #archive-home .home-welcome-actions {
-        flex-wrap: wrap;
-    }
-    
-    #archive-home .home-owner-portrait {
-        min-height: 220px;
-        max-height: 300px;
-    }
-
-    #archive-home .home-owner-portrait img {
-        min-height: 220px;
-        max-height: 300px;
-    }
-
-    #archive-home .home-welcome-copy {
-        padding: 0;
-    }
+#archive-home .home-hero-collage {
+    display: grid;
+    grid-template-columns: 1.15fr .85fr;
+    grid-template-rows: 150px 150px;
+    gap: 10px;
+    min-width: 0;
 }
-
+#archive-home .home-hero-collage figure {
+    min-width: 0;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--soft-border);
+    border-radius: 10px;
+    background: var(--hover-bg);
+}
+#archive-home .home-hero-collage figure:first-child { grid-row: 1 / 3; }
+#archive-home .home-hero-collage img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    padding: 10px;
+}
+#archive-home .home-hero-collage figure:first-child img { object-fit: contain; padding: 18px; }
+@media (max-width: 760px) {
+    #archive-home .home-hero { grid-template-columns: 1fr; }
+    #archive-home .home-hero-collage { grid-template-rows: 125px 125px; }
+}
 #archive-home .home-section {
     margin-top: 28px;
     padding: clamp(16px, 2.5vw, 24px);
@@ -239,8 +174,8 @@
 #archive-home .home-information p { max-width: 68ch; margin: 0 0 16px; }
 #archive-home .home-information-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 #archive-home .home-information-actions button { margin: 0; min-height: 40px; }
-#archive-home .home-announcements-list { display: grid; gap: 12px; }
-#archive-home .home-announcement { border-top: 1px solid var(--soft-border); padding: 15px 0 2px; min-width: 0; }
+#archive-home .home-news-list { display: grid; gap: 12px; }
+#archive-home .home-news-item { border-top: 1px solid var(--soft-border); padding: 15px 0 2px; min-width: 0; }
 #archive-home .home-announcement h3 { margin: 0 0 5px; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
 #archive-home .home-announcement time { color: var(--muted-color); font-size: 12px; }
 #archive-home .home-announcement p { margin: 8px 0; }
@@ -324,9 +259,7 @@
         if (!root.isConnected) return;
 
         const home = index.home || {};
-        const welcome = home.welcome || {};
         const archive = aboutData.about?.archive || {};
-        const owner = aboutData.about?.owner || {};
         const contact = contactData.contact || {};
         const announcements = (Array.isArray(announcementData.items) ? announcementData.items : [])
             .filter(item => item && typeof item.title === "string" && item.title.trim())
@@ -516,47 +449,26 @@ const section = (config, defaultHeading, list) => {
 };
         
         root.innerHTML = `
-            ${welcome.enabled !== false ? `
-                <section class="home-welcome">
-                    <h1>${esc(welcome.heading || "Welcome to the CipherBan Project Archive")}</h1>
-                    <div class="home-welcome-grid">
-                        <div class="home-welcome-images">
-                            <div class="home-project-image">
-                                <img src="https://konstantinekadaria.github.io/my-archive/data/archive/folder/media/cbarch-b.png">
-                            </div>
-                            <div class="home-owner-portrait">
-                                ${image(owner.photo || welcome.image, owner.name ? owner.name + " — archive owner" : "Archive owner")}
-                            </div>
-                        </div>
-                        <div class="home-welcome-copy">
-                            <p class="home-welcome-kicker">An independent digital archive</p>
-                            <h2>${esc(welcome.subtitle || "Preserving the history, design and development of CipherBan.")}</h2>
-                            <p>${esc(welcome.description)}</p>
-                            <div class="home-welcome-actions">
-                                <button type="button" data-action="explore">
-                                    ${esc(welcome.primaryButton?.label || "Explore the Archive")}
-                                </button>
-                                <button type="button" data-action="search">
-                                    ${esc(welcome.secondaryButton?.label || "Search Collection")}
-                                </button>
-                            </div>
-                        </div>
+            <section class="home-hero" aria-labelledby="home-hero-title">
+                <div class="home-hero-copy">
+                    <p class="home-hero-kicker">CIPHERBAN · PROJECT ARCHIVE</p>
+                    <h1 id="home-hero-title">CipherBan, documented.</h1>
+                    <p>An independent digital project archive preserving CipherBan’s visual identity, design explorations and technical development history.</p>
+                    <div class="home-hero-actions">
+                        <button type="button" data-action="explore">Browse the archive</button>
+                        <button type="button" data-action="search">Search records</button>
                     </div>
-                </section>
-            ` : ""}
-
-            <section class="home-section home-information">
-                <h2>Cipherban Information</h2>
-                <p>A cryptographic platform for content publishing and communication.</p>
-                <div class="home-information-actions">
-                    <button type="button" data-action="about">About Cipherban</button>
-                    <button type="button" data-action="contacts">Contact &amp; Profiles</button>
+                </div>
+                <div class="home-hero-collage" aria-label="A collage of CipherBan design and development archive images">
+                    <figure><img src="data/archive/folder/media/cbarch.png" alt="CipherBan archive identity" loading="eager"></figure>
+                    <figure><img src="data/archive/folder/media/11_11_2024_logo.png" alt="Historical CipherBan logo artwork" loading="lazy"></figure>
+                    <figure><img src="data/archive/folder/media/6-11-2024-retro-style-sketch.jpg" alt="Early CipherBan design sketch" loading="lazy"></figure>
                 </div>
             </section>
 
             ${announcements.length ? `
-                <section class="home-section home-announcements" aria-labelledby="home-announcements-heading">
-                    <h2 id="home-announcements-heading">Official Updates</h2>
+                <section class="home-section home-news" aria-labelledby="home-news-heading">
+                    <h2 id="home-announcements-heading">Latest News</h2>
                     <div class="home-announcements-list">
                         ${announcements.map(item => {
                             const slug = typeof item.slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug) ? item.slug : "";
