@@ -896,7 +896,8 @@ body {
     display: none;
 }
 
-@media (max-width: 900px) {
+/* Move the persistent wiki panel out of the content layout before the center column gets cramped. */
+@media (max-width: 1200px) {
 
     .wiki-panel {
         position: fixed;
