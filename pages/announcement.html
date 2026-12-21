@@ -1,0 +1,66 @@
+<article class="announcement-page" id="announcement-page">
+    <p class="page-eyebrow">CIPHERBAN · OFFICIAL UPDATE</p>
+    <p class="announcement-date" id="announcement-date"></p>
+    <h1 id="announcement-title">Loading announcement…</h1>
+    <p class="announcement-summary" id="announcement-summary"></p>
+    <div class="announcement-body" id="announcement-body"></div>
+    <a class="announcement-back" href="?page=pages/announcements.html" id="announcement-back">All announcements</a>
+</article>
+<style>
+.announcement-page { width:100%; min-width:0; max-width:760px; margin:0 auto; overflow-wrap:anywhere; }
+.announcement-page h1 { margin:8px 0 12px; font-size:clamp(1.8rem,4vw,2.6rem); line-height:1.2; }
+.announcement-date { color:var(--muted-color); font-size:13px; }
+.announcement-summary { color:var(--muted-color); font-size:17px; line-height:1.65; margin:0 0 28px; }
+.announcement-body { line-height:1.75; }
+.announcement-body p { margin:0 0 18px; }
+.announcement-back { display:inline-block; margin-top:30px; color:var(--text-color); text-underline-offset:3px; }
+.announcement-empty { color:var(--muted-color); }
+</style>
+<script>
+(async function () {
+    const byId = id => document.getElementById(id);
+    const slug = new URLSearchParams(window.location.search).get("slug") || "";
+    const safeSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug);
+    const title = byId("announcement-title");
+    const summary = byId("announcement-summary");
+    const date = byId("announcement-date");
+    const body = byId("announcement-body");
+    const esc = value => String(value || "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[c]);
+    if (!safeSlug) {
+        title.textContent = "Announcement not found";
+        summary.textContent = "This announcement link is invalid or incomplete.";
+        return;
+    }
+    try {
+        const response = await fetch("data/announcements.json", { cache:"no-cache" });
+        if (!response.ok) throw new Error("Announcement data unavailable.");
+        const data = await response.json();
+        const item = (Array.isArray(data.items) ? data.items : []).find(entry => entry && entry.slug === slug);
+        if (!item) {
+            title.textContent = "Announcement not found";
+            summary.textContent = "This announcement may have been moved or is no longer available.";
+            return;
+        }
+        title.textContent = item.title || "Untitled announcement";
+        summary.textContent = item.summary || "";
+        if (/^\\d{4}-\\d{2}-\\d{2}$/.test(item.date || "")) {
+            date.textContent = item.date;
+            date.dateTime = item.date;
+        }
+        const paragraphs = Array.isArray(item.body) ? item.body : [];
+        paragraphs.forEach(text => {
+            if (typeof text !== "string" || !text.trim()) return;
+            const p = document.createElement("p");
+            p.textContent = text;
+            body.appendChild(p);
+        });
+        document.title = item.title + " | Cipherban";
+    } catch (error) {
+        title.textContent = "Announcement unavailable";
+        summary.textContent = "Please try again later.";
+        console.warn(error);
+    }
+})();
+</script>
