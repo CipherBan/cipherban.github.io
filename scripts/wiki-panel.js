@@ -143,7 +143,7 @@
         const ownerRole = owner.role || contactOwner.role || "";
         const ownerPhoto = safeUrl(owner.photo || contactOwner.photo || "");
         const archiveImage = safeUrl(archive.image || "");
-        const archivePublicName = "CipherBan Project Archive";
+        const archivePublicName = "CipherBan Info";
 
         const total = Number.isFinite(searchData.total)
             ? searchData.total
