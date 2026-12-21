@@ -7,10 +7,10 @@ The site presents selected historical materials, original design records, source
 ## Repositories
 
 - **Website:** [https://cipherban.github.io/](https://cipherban.github.io/)
-- **Archive data and media:** [konstantinekadaria/my-storage](https://github.com/konstantinekadaria/my-storage)
+- **Archive data and media:** [cipherban/storage](https://github.com/cipherban/storage)
 
 ## Live site
 
-[CipherBan Info](https://konstantinekadaria.github.io/my-archive/)
+[CipherBan Info](https://cipherban.github.io/)
 
 This repository contains the website application. Historical archive materials are maintained separately so the public presentation and preserved source files can be managed independently.
