@@ -1,0 +1,61 @@
+<section class="announcements-page">
+    <header class="page-header">
+        <p class="page-eyebrow">CIPHERBAN</p>
+        <h1>Announcements</h1>
+        <p>Official news, project invitations, events and updates from Cipherban.</p>
+    </header>
+    <div id="announcements-list" class="announcements-list" aria-live="polite">
+        <p class="announcements-muted">Loading announcements…</p>
+    </div>
+</section>
+<style>
+.announcements-page { width:100%; min-width:0; }
+.announcements-list { display:grid; gap:14px; }
+.announcement-list-item { padding:20px; border:1px solid var(--soft-border); border-radius:10px; background:var(--surface-bg); }
+.announcement-list-item time,.announcement-date { color:var(--muted-color); font-size:12px; }
+.announcement-list-item h2 { margin:7px 0; font-size:19px; line-height:1.35; }
+.announcement-list-item p { margin:0 0 12px; color:var(--muted-color); line-height:1.65; }
+.announcement-list-item button { margin:0; }
+.announcements-muted { color:var(--muted-color); }
+</style>
+<script>
+(async function () {
+    const root = document.getElementById("announcements-list");
+    if (!root) return;
+    const esc = value => String(value || "").replace(/[&<>"']/g, c => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+    })[c]);
+    try {
+        const response = await fetch("data/announcements.json", { cache:"no-cache" });
+        if (!response.ok) throw new Error("Announcements are unavailable.");
+        const data = await response.json();
+        const items = (Array.isArray(data.items) ? data.items : [])
+            .filter(item => item && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug || "") && item.title)
+            .sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")));
+        if (!items.length) {
+            root.innerHTML = '<p class="announcements-muted">There are no announcements yet. Official updates will appear here.</p>';
+            return;
+        }
+        root.innerHTML = items.map(item => {
+            const date = /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date || "") ? item.date : "";
+            return '<article class="announcement-list-item">' +
+                (date ? '<time datetime="' + esc(date) + '">' + esc(date) + '</time>' : '') +
+                '<h2>' + esc(item.title) + '</h2>' +
+                (item.summary ? '<p>' + esc(item.summary) + '</p>' : '') +
+                '<button type="button" data-announcement-slug="' + esc(item.slug) + '">Read announcement</button>' +
+            '</article>';
+        }).join("");
+    } catch (error) {
+        root.textContent = "Announcements could not be loaded. Please try again later.";
+        console.warn(error);
+    }
+    root.addEventListener("click", event => {
+        const button = event.target.closest("[data-announcement-slug]");
+        if (!button) return;
+        const url = new URL(window.location.href);
+        url.searchParams.set("slug", button.dataset.announcementSlug);
+        history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+        window.ArchiveApp.navigate("pages/announcement.html");
+    });
+})();
+</script>
