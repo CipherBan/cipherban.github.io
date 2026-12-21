@@ -4,7 +4,7 @@ const path = "data/pages.json";
 const page = {
     title: "News",
     type: "page",
-    file: "pages/announcements.html"
+    file: "pages/news.html"
 };
 
 async function main() {
