@@ -558,14 +558,14 @@ const section = (config, defaultHeading, list) => {
                     <h2 id="home-announcements-heading">Official Updates</h2>
                     <div class="home-announcements-list">
                         ${announcements.map(item => {
-                            const path = announcementPath(item.path);
+                            const slug = typeof item.slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug) ? item.slug : "";
                             const date = typeof item.date === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date) ? item.date : "";
                             return `
                                 <article class="home-announcement">
                                     ${date ? `<time datetime="${esc(date)}">${esc(date)}</time>` : ""}
                                     <h3>${esc(item.title)}</h3>
                                     ${item.summary ? `<p>${esc(item.summary)}</p>` : ""}
-                                    ${path ? `<a href="${esc(path)}" data-file="${esc(path)}">Read announcement</a>` : ""}
+                                    ${slug ? `<button type="button" data-announcement-slug="${esc(slug)}">Read announcement</button>` : ""}
                                 </article>
                             `;
                         }).join("")}
@@ -632,6 +632,15 @@ root.querySelectorAll(".home-card-visual img").forEach(img => {
 
         if (fileButton) {
             window.ArchiveApp.navigate(fileButton.dataset.file);
+            return;
+        }
+
+        const announcementButton = event.target.closest("[data-announcement-slug]");
+        if (announcementButton) {
+            const url = new URL(window.location.href);
+            url.searchParams.set("slug", announcementButton.dataset.announcementSlug);
+            history.replaceState(history.state, "", url.pathname + url.search + url.hash);
+            window.ArchiveApp.navigate("pages/announcement.html");
             return;
         }
 
