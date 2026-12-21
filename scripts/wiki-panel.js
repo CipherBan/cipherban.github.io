@@ -9,7 +9,7 @@
 
     if (!shell || !panel || !content || !toggle) return;
 
-    const mobileQuery = window.matchMedia("(max-width: 900px)");
+    const mobileQuery = window.matchMedia("(max-width: 1200px)");
 
     function escapeHTML(value) {
         return String(value ?? "").replace(/[&<>"']/g, char => ({
