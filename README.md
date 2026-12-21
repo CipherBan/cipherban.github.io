@@ -2,7 +2,7 @@
 
 Public archive documenting the history, design and development of CipherBan.
 
-The site presents selected historical materials, original design records, source samples and project documentation. Archive content is supplied by the companion [my-storage repository](https://github.com/konstantinekadaria/my-storage).
+The site presents selected historical materials, original design records, source samples and project documentation. Archive content is supplied by the companion [cipherban/storage](https://github.com/cipherban/storage)
 
 ## Repositories
 
