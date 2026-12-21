@@ -57,7 +57,7 @@ async function main() {
         const title = item.title.trim();
         const summary = typeof item.summary === "string" ? item.summary.trim() : "";
         const date = typeof item.date === "string" &&
-            /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date) &&
+            /^\d{4}-\d{2}-\d{2}$/.test(item.date) &&
             !Number.isNaN(Date.parse(item.date)) ? item.date : "";
         const paragraphs = Array.isArray(item.body)
             ? item.body.filter(value => typeof value === "string" && value.trim())
