@@ -234,6 +234,18 @@
     opacity: .7;
 }
 
+#archive-home .home-information { padding: clamp(18px, 2.5vw, 25px); }
+#archive-home .home-information h2 { margin: 0 0 10px; font-size: clamp(1.15rem, 2.5vw, 1.45rem); }
+#archive-home .home-information p { max-width: 68ch; margin: 0 0 16px; }
+#archive-home .home-information-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#archive-home .home-information-actions button { margin: 0; min-height: 40px; }
+#archive-home .home-announcements-list { display: grid; gap: 12px; }
+#archive-home .home-announcement { border-top: 1px solid var(--soft-border); padding: 15px 0 2px; min-width: 0; }
+#archive-home .home-announcement h3 { margin: 0 0 5px; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+#archive-home .home-announcement time { color: var(--muted-color); font-size: 12px; }
+#archive-home .home-announcement p { margin: 8px 0; }
+#archive-home .home-announcement a { color: var(--text-color); text-underline-offset: 3px; }
+
 #archive-home .home-card h3 { margin: 4px 0 0; overflow-wrap: anywhere; line-height: 1.35; }
 #archive-home .home-card p { margin: 0 0 8px; flex: 1; }
 #archive-home .home-card button { align-self: flex-start; margin-top: auto; }
@@ -300,11 +312,12 @@
     };
 
     async function render() {
-        const [index, search, aboutData, contactData] = await Promise.all([
+        const [index, search, aboutData, contactData, announcementData] = await Promise.all([
             getJson("data/index.json"),
             getJson("data/archive-search.json"),
             getJson("data/about.json"),
-            getJson("data/contacts.json")
+            getJson("data/contacts.json"),
+            getJson("data/announcements.json")
         ]);
 
         if (!root.isConnected) return;
@@ -314,6 +327,21 @@
         const archive = aboutData.about?.archive || {};
         const owner = aboutData.about?.owner || {};
         const contact = contactData.contact || {};
+        const announcements = (Array.isArray(announcementData.items) ? announcementData.items : [])
+            .filter(item => item && typeof item.title === "string" && item.title.trim())
+            .slice()
+            .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
+            .slice(0, 4);
+
+        // Official posts may link only to website-owned announcement pages.
+        // Archive HTML is not an acceptable announcement destination.
+        const announcementPath = value => {
+            if (typeof value !== "string") return "";
+            if (!/^pages\/announcements\/[a-zA-Z0-9/_-]+\.html$/.test(value)) return "";
+            if (value.includes("..") || value.includes("//")) return "";
+            return value;
+        };
+
 
         const items = Array.isArray(search.items)
             ? search.items.filter(item =>
@@ -512,6 +540,35 @@ const section = (config, defaultHeading, list) => {
                                 </button>
                             </div>
                         </div>
+                    </div>
+                </section>
+            ` : ""}
+
+            <section class="home-section home-information">
+                <h2>Cipherban Information</h2>
+                <p>A cryptographic platform for content publishing and communication.</p>
+                <div class="home-information-actions">
+                    <button type="button" data-action="about">About Cipherban</button>
+                    <button type="button" data-action="contacts">Contact &amp; Profiles</button>
+                </div>
+            </section>
+
+            ${announcements.length ? `
+                <section class="home-section home-announcements" aria-labelledby="home-announcements-heading">
+                    <h2 id="home-announcements-heading">Official Updates</h2>
+                    <div class="home-announcements-list">
+                        ${announcements.map(item => {
+                            const path = announcementPath(item.path);
+                            const date = typeof item.date === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date) ? item.date : "";
+                            return `
+                                <article class="home-announcement">
+                                    ${date ? `<time datetime="${esc(date)}">${esc(date)}</time>` : ""}
+                                    <h3>${esc(item.title)}</h3>
+                                    ${item.summary ? `<p>${esc(item.summary)}</p>` : ""}
+                                    ${path ? `<a href="${esc(path)}" data-file="${esc(path)}">Read announcement</a>` : ""}
+                                </article>
+                            `;
+                        }).join("")}
                     </div>
                 </section>
             ` : ""}
