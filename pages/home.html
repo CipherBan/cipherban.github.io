@@ -468,17 +468,17 @@ const section = (config, defaultHeading, list) => {
 
             ${announcements.length ? `
                 <section class="home-section home-news" aria-labelledby="home-news-heading">
-                    <h2 id="home-announcements-heading">Latest News</h2>
-                    <div class="home-announcements-list">
+                    <h2 id="home-news-heading">Latest News</h2>
+                    <div class="home-news-list">
                         ${announcements.map(item => {
                             const slug = typeof item.slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug) ? item.slug : "";
                             const date = typeof item.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : "";
                             return `
-                                <article class="home-announcement">
+                                <article class="home-news-item">
                                     ${date ? `<time datetime="${esc(date)}">${esc(date)}</time>` : ""}
                                     <h3>${esc(item.title)}</h3>
                                     ${item.summary ? `<p>${esc(item.summary)}</p>` : ""}
-                                    ${slug ? `<a href="announcements/${encodeURIComponent(slug)}/">Read announcement</a>` : ""}
+                                    ${slug ? `<a href="news/${encodeURIComponent(slug)}/">Read news</a>` : ""}
                                 </article>
                             `;
                         }).join("")}
@@ -498,7 +498,6 @@ const section = (config, defaultHeading, list) => {
                     </div>
                     <h3>${esc(archive.name)}</h3>
                     <p>${esc(archive.description)}</p>
-                    ${owner.name ? `<p><strong>${esc(owner.name)}</strong> — ${esc(owner.role)}</p>` : ""}
                     <button type="button" data-action="about">Learn More</button>
                 </section>
             ` : ""}
