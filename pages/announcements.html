@@ -42,20 +42,13 @@
                 (date ? '<time datetime="' + esc(date) + '">' + esc(date) + '</time>' : '') +
                 '<h2>' + esc(item.title) + '</h2>' +
                 (item.summary ? '<p>' + esc(item.summary) + '</p>' : '') +
-                '<button type="button" data-announcement-slug="' + esc(item.slug) + '">Read announcement</button>' +
+                '<a href="announcements/' + encodeURIComponent(item.slug) + '/">Read announcement</a>' +
             '</article>';
         }).join("");
     } catch (error) {
         root.textContent = "Announcements could not be loaded. Please try again later.";
         console.warn(error);
     }
-    root.addEventListener("click", event => {
-        const button = event.target.closest("[data-announcement-slug]");
-        if (!button) return;
-        const url = new URL(window.location.href);
-        url.searchParams.set("slug", button.dataset.announcementSlug);
-        history.replaceState(history.state, "", url.pathname + url.search + url.hash);
-        window.ArchiveApp.navigate("pages/announcement.html");
-    });
+
 })();
 </script>
