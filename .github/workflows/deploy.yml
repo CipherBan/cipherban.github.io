@@ -63,6 +63,9 @@ jobs:
 
           rm -rf storage
 
+      - name: Ensure official announcements navigation
+        run: node scripts/ensure-announcements-nav.mjs
+
       - name: Apply site identity settings
         run: node scripts/apply-site-settings.mjs
 
