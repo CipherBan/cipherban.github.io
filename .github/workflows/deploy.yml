@@ -69,6 +69,9 @@ jobs:
       - name: Generate archive indexes
         run: node scripts/generate-index.mjs
 
+      - name: Generate official announcement pages
+        run: node scripts/generate-announcements.mjs
+
       - name: Remove temporary storage metadata
         run: rm -rf storage-data
 
