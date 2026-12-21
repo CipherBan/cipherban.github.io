@@ -1,4 +1,4 @@
-# CipherBan Project Archive
+# CipherBan Info
 
 Public archive documenting the history, design and development of CipherBan.
 
@@ -11,6 +11,6 @@ The site presents selected historical materials, original design records, source
 
 ## Live site
 
-[CipherBan Project Archive](https://konstantinekadaria.github.io/my-archive/)
+[CipherBan Info](https://konstantinekadaria.github.io/my-archive/)
 
 This repository contains the website application. Historical archive materials are maintained separately so the public presentation and preserved source files can be managed independently.
