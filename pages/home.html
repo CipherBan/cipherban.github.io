@@ -244,6 +244,7 @@
 #archive-home .home-announcement h3 { margin: 0 0 5px; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
 #archive-home .home-announcement time { color: var(--muted-color); font-size: 12px; }
 #archive-home .home-announcement p { margin: 8px 0; }
+#archive-home .home-announcement a { display: inline-block; margin-top: 4px; color: var(--text-color); text-underline-offset: 3px; }
 #archive-home .home-announcement a { color: var(--text-color); text-underline-offset: 3px; }
 
 #archive-home .home-card h3 { margin: 4px 0 0; overflow-wrap: anywhere; line-height: 1.35; }
@@ -565,7 +566,7 @@ const section = (config, defaultHeading, list) => {
                                     ${date ? `<time datetime="${esc(date)}">${esc(date)}</time>` : ""}
                                     <h3>${esc(item.title)}</h3>
                                     ${item.summary ? `<p>${esc(item.summary)}</p>` : ""}
-                                    ${slug ? `<button type="button" data-announcement-slug="${esc(slug)}">Read announcement</button>` : ""}
+                                    ${slug ? `<a href="announcements/${encodeURIComponent(slug)}/">Read announcement</a>` : ""}
                                 </article>
                             `;
                         }).join("")}
@@ -632,15 +633,6 @@ root.querySelectorAll(".home-card-visual img").forEach(img => {
 
         if (fileButton) {
             window.ArchiveApp.navigate(fileButton.dataset.file);
-            return;
-        }
-
-        const announcementButton = event.target.closest("[data-announcement-slug]");
-        if (announcementButton) {
-            const url = new URL(window.location.href);
-            url.searchParams.set("slug", announcementButton.dataset.announcementSlug);
-            history.replaceState(history.state, "", url.pathname + url.search + url.hash);
-            window.ArchiveApp.navigate("pages/announcement.html");
             return;
         }
 
