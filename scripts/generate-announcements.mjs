@@ -2,7 +2,7 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const dataPath = path.resolve("data/announcements.json");
-const outputRoot = path.resolve("announcements");
+const outputRoot = path.resolve("news");
 
 const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -106,7 +106,7 @@ async function main() {
         <h1>${pageTitle}</h1>
         ${summary ? `<p class="summary">${pageSummary}</p>` : ""}
         <div class="body">${body}</div>
-        <a class="back" href="../../?page=pages/announcements.html">All announcements</a>
+        <a class="back" href="../../?page=pages/news.html">All news</a>
     </main>
 </body>
 </html>
