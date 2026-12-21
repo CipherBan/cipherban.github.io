@@ -472,7 +472,7 @@ const section = (config, defaultHeading, list) => {
                     <div class="home-announcements-list">
                         ${announcements.map(item => {
                             const slug = typeof item.slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug) ? item.slug : "";
-                            const date = typeof item.date === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(item.date) ? item.date : "";
+                            const date = typeof item.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : "";
                             return `
                                 <article class="home-announcement">
                                     ${date ? `<time datetime="${esc(date)}">${esc(date)}</time>` : ""}
