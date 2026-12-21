@@ -451,9 +451,9 @@ const section = (config, defaultHeading, list) => {
         root.innerHTML = `
             <section class="home-hero" aria-labelledby="home-hero-title">
                 <div class="home-hero-copy">
-                    <p class="home-hero-kicker">CIPHERBAN · PROJECT ARCHIVE</p>
-                    <h1 id="home-hero-title">CipherBan, documented.</h1>
-                    <p>An independent digital project archive preserving CipherBan’s visual identity, design explorations and technical development history.</p>
+                    <p class="home-hero-kicker">CIPHERBAN</p>
+                    <h1 id="home-hero-title">CipherBan Project Archive</h1>
+                    <p>The official place to learn about CipherBan, follow project news and explore the design and technical history behind its development.</p>
                     <div class="home-hero-actions">
                         <button type="button" data-action="explore">Browse the archive</button>
                         <button type="button" data-action="search">Search records</button>
@@ -490,25 +490,6 @@ const section = (config, defaultHeading, list) => {
 
             ${section(home.recent || {}, "More from the Archive", moreItems)}
 
-            ${home.about?.enabled !== false ? `
-                <section class="home-section">
-                    <h2>${esc(home.about?.heading || "About This Archive")}</h2>
-                    <div class="home-hero-image">
-                        ${image(archive.image, archive.name || "Archive")}
-                    </div>
-                    <h3>${esc(archive.name)}</h3>
-                    <p>${esc(archive.description)}</p>
-                    <button type="button" data-action="about">Learn More</button>
-                </section>
-            ` : ""}
-
-            ${home.contact?.enabled !== false && contact.enabled !== false ? `
-                <section class="home-section">
-                    <h2>${esc(home.contact?.heading || contact.heading || "Get in Touch")}</h2>
-                    <p>${esc(home.contact?.description || contact.intro)}</p>
-                    <button type="button" data-action="contacts">View Profiles & Links</button>
-                </section>
-            ` : ""}
         `;
 // Show a file-type tile if an image fails to load.
 root.querySelectorAll(".home-card-visual img").forEach(img => {
