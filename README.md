@@ -6,7 +6,7 @@ The site presents selected historical materials, original design records, source
 
 ## Repositories
 
-- **Website:** [konstantinekadaria/my-archive](https://github.com/konstantinekadaria/my-archive)
+- **Website:** [https://cipherban.github.io/](https://cipherban.github.io/)
 - **Archive data and media:** [konstantinekadaria/my-storage](https://github.com/konstantinekadaria/my-storage)
 
 ## Live site
