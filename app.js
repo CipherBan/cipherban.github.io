@@ -315,8 +315,16 @@ function getPageTitle(file) {
     );
 }
 
+function normalizeArchiveRoute(file) {
+    if (typeof file !== "string") return file;
+    // Preserve bookmarks from the old per-item HTML layout.
+    const match = /^archive\/([a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*)\.html?(?:\?.*)?$/i.exec(file);
+    if (!match) return file;
+    return "pages/archive-item.html?item=" + encodeURIComponent(match[1]);
+}
+
 function getCurrentFile() {
-    return new URL(window.location.href).searchParams.get("page");
+    return normalizeArchiveRoute(new URL(window.location.href).searchParams.get("page"));
 }
 
 function makePageUrl(file) {
@@ -432,6 +440,7 @@ document.getElementById("more-home").addEventListener("click", () => {
 -------------------------------------------------- */
 
 function navigate(file, options = {}) {
+    file = normalizeArchiveRoute(file);
     const replace = options.replace === true;
 
     const url = makePageUrl(file);
