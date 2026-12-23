@@ -1,693 +1,212 @@
 <section class="about-page" id="about-page">
     <header class="page-header">
-        <p class="page-eyebrow">ABOUT</p>
-        <h1 id="about-heading">About</h1>
+        <h1 id="about-heading">About CipherBan</h1>
         <p id="about-subtitle" class="page-subtitle"></p>
     </header>
-    <div id="about-content">
-        <p class="about-loading">Loading archive information...</p>
-    </div>
+    <div id="about-content"><p class="about-muted">Loading project information...</p></div>
 </section>
 
 <style>
-.about-page {
-    width: 100%;
-    overflow-wrap: anywhere;
-    line-height: 1.7;
-}
-
-.about-page h1,
-.about-page h2,
-.about-page h3 {
-    line-height: 1.3;
-}
-
-.about-page h1 {
-}
-
-.about-page h2 {
-    margin: 0 0 16px;
-    font-size: 23px;
-}
-
-.about-page h3 {
-    margin: 0 0 8px;
-    font-size: 17px;
-}
-
-.about-muted {
-    color: var(--muted-color);
-}
-
-.about-hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1.5fr) minmax(220px, 0.8fr);
-    gap: 30px;
-    align-items: center;
-    margin-bottom: 35px;
-}
-
-.about-hero-text {
-    min-width: 0;
-}
-
-.about-hero-text p {
-    margin: 0;
-}
-    
-.about-hero-image {
-    width: 100%;
-    max-height: 270px;
-    height: 100%;
-    object-fit: contain;
-    border-radius: 12px;
-    border: 1px solid var(--soft-border);
-    padding: 10px;
-}
-
-.about-facts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 20px;
-}
-
-.about-fact {
-    padding: 9px 13px;
-    border: 1px solid var(--soft-border);
-    border-radius: 8px;
-    background: var(--hover-bg);
-    font-size: 13px;
-}
-
-.about-section {
-    margin-top: 38px;
-}
-
-.about-section > p {
-    max-width: 900px;
-}
-
-.about-owner {
-    display: flex;
-    align-items: flex-start;
-    gap: 22px;
-    padding: 22px;
-    border: 1px solid var(--soft-border);
-    border-radius: 12px;
-    background: var(--surface-bg);
-}
-
-.about-owner-photo {
-    width: 125px;
-    height: 125px;
-    flex-shrink: 0;
-    object-fit: cover;
-    border-radius: 50%;
-}
-
-.about-owner-details {
-    min-width: 0;
-}
-
-.about-owner-subheading { margin: 14px 0 4px; font-size: 15px; }
-.about-owner-subheading:first-child { margin-top: 0; }
-.about-owner-role {
-    margin: 0 0 12px;
-    color: var(--muted-color);
-}
-
-.about-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-    gap: 15px;
-}
-
-.about-card {
-    min-width: 0;
-    padding: 18px;
-    border: 1px solid var(--soft-border);
-    border-radius: 10px;
-    background: var(--surface-bg);
-}
-
-.about-card p {
-    margin-bottom: 0;
-}
-
-.about-list {
-    padding-left: 22px;
-}
-
-.about-list li {
-    margin: 8px 0;
-}
-
-.about-timeline {
-    position: relative;
-    margin-left: 8px;
-    padding-left: 24px;
-    border-left: 2px solid var(--soft-border);
-}
-
-.about-milestone {
-    position: relative;
-    margin-bottom: 24px;
-}
-
-.about-milestone::before {
-    position: absolute;
-    top: 6px;
-    left: -31px;
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: var(--text-color);
-    content: "";
-}
-
-.about-date-status {
-    margin: 5px 0 8px;
-    color: var(--muted-color);
-    font-size: 13px;
-}
-.about-milestone-link {
-    display: inline-block;
-    margin-top: 3px;
-    font-size: 14px;
-}
-
-.about-year {
-    display: block;
-    margin-bottom: 5px;
-    color: var(--muted-color);
-    font-size: 13px;
-    font-weight: 700;
-}
-
-.about-link {
-    color: var(--text-color);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    overflow-wrap: anywhere;
-}
-
-.about-link:hover {
-    opacity: 0.7;
-}
-
-.about-related-link {
-    display: block;
-    padding: 15px;
-    border: 1px solid var(--soft-border);
-    border-radius: 9px;
-    background: var(--surface-bg);
-}
-
-.about-related-link p {
-    margin: 5px 0 0;
-    color: var(--muted-color);
-    font-size: 14px;
-}
-
-.about-loading,
-.about-error {
-    padding: 20px;
-    color: var(--muted-color);
-}
-
-@media (max-width: 650px) {
-    .about-hero {
-        grid-template-columns: 1fr;
-    }
-
-    .about-hero-image {
-        max-height: 230px;
-    }
-
-    .about-owner {
-        flex-direction: column;
-    }
-
-    .about-owner-photo {
-        width: 95px;
-        height: 95px;
-    }
-}
-
-/* Refined About page layout */
-.about-page { max-width: 1120px; margin: 0 auto; }
+.about-page { width: 100%; min-width: 0; max-width: 1120px; margin: 0 auto; line-height: 1.7; overflow-wrap: anywhere; container-type: inline-size; }
+.about-page h1, .about-page h2, .about-page h3 { line-height: 1.3; }
 .about-page .page-header { margin-bottom: 26px; }
-.about-page .page-eyebrow { letter-spacing: .14em; font-size: 11px; font-weight: 700; color: var(--muted-color); }
-.about-page .page-subtitle { max-width: 760px; color: var(--muted-color); }
-.about-hero {
-    grid-template-columns: minmax(0, 1.35fr) minmax(260px, .85fr);
-    gap: clamp(22px, 4vw, 44px);
-    padding: clamp(20px, 3vw, 34px);
-    border: 1px solid var(--soft-border);
-    border-radius: 16px;
-    background: var(--surface-bg);
-    box-shadow: 0 8px 26px rgba(0,0,0,.035);
+.about-page .page-subtitle { color: var(--muted-color); }
+.about-page h2 { margin: 0 0 14px; font-size: 23px; }
+.about-page h3 { margin: 0 0 5px; font-size: 17px; }
+.about-page p { margin: 0 0 12px; }
+.about-muted { color: var(--muted-color); }
+.about-section { margin-top: clamp(28px, 4vw, 42px); }
+.about-section > p { max-width: 78ch; }
+.about-card { min-width: 0; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--soft-border); border-radius: 12px; background: var(--surface-bg); }
+.about-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .85fr); gap: 22px; align-items: center; }
+.about-hero-text { min-width: 0; }
+.about-hero-text > p { line-height: 1.8; }
+.about-hero-image { display: block; width: 100%; height: 190px; padding: 14px; border: 1px solid var(--soft-border); border-radius: 10px; background: var(--hover-bg); object-fit: contain; }
+.about-facts { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 20px 0 0; }
+.about-facts div { display: grid; gap: 0; }
+.about-facts dt { font-size: 12px; color: var(--muted-color); }
+.about-facts dd { margin: 0; font-size: 14px; font-weight: 600; }
+.about-founder-head { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; }
+.about-founder-photo { display: block; width: 100px; height: 100px; flex-shrink: 0; object-fit: cover; border-radius: 10px; }
+.about-founder-head p { font-size: 14px; color: var(--muted-color); margin: 0; }
+.about-bio p:last-child, .about-site p:last-child { margin-bottom: 0; }
+.about-history-list { border: 1px solid var(--soft-border); border-radius: 12px; overflow: hidden; }
+.about-history-year { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 12px; padding: 16px 20px; }
+.about-history-year + .about-history-year { border-top: 1px solid var(--soft-border); }
+.about-history-year h3 { margin: 2px 0 0; }
+.about-history-year ul { margin: 0; padding: 0; list-style: none; }
+.about-history-year li + li { margin-top: 9px; }
+.about-link { color: var(--text-color); text-decoration: underline; text-underline-offset: 3px; }
+.about-link:hover { text-decoration-thickness: 2px; }
+.about-site-actions { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 16px; }
+@container (max-width: 520px) {
+    .about-hero { grid-template-columns: 1fr; }
+    .about-hero-image { height: 145px; }
+    .about-founder-photo { width: 84px; height: 84px; }
+    .about-history-year { grid-template-columns: 1fr; gap: 5px; padding: 14px 16px; }
 }
-.about-hero-text { align-self: center; }
-.about-hero-text > p { max-width: 68ch; line-height: 1.8; }
-.about-hero-image {
-    display: block; width: 100%; height: 100%; min-height: 220px; max-height: 320px;
-    padding: 14px; background: var(--page-bg); border-radius: 12px; object-fit: contain;
-}
-.about-facts { gap: 9px; margin-top: 22px; }
-.about-fact { border-radius: 999px; padding: 8px 12px; }
-.about-section { margin-top: clamp(34px, 5vw, 54px); }
-.about-section > p { max-width: 78ch; line-height: 1.8; }
-.about-section > h2 { margin-bottom: 14px; }
-.about-owner { align-items: center; padding: clamp(18px, 3vw, 28px); border-radius: 14px; }
-.about-owner-photo { width: 138px; height: 138px; }
-.about-owner-details > p { line-height: 1.75; }
-.about-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; }
-.about-card { height: 100%; padding: 20px; border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,.025); }
-.about-card h3 { margin-bottom: 9px; }
-.about-card p { line-height: 1.7; }
-.about-topic-grid { margin-top: 16px; }
-.about-topic-card { border-top: 3px solid var(--soft-border); }
-.about-mission-card { padding: clamp(20px, 3vw, 30px); border: 1px solid var(--soft-border); border-left: 4px solid var(--muted-color); border-radius: 12px; background: var(--surface-bg); }
-.about-mission-card p { max-width: 78ch; margin: 0; line-height: 1.85; }
-.about-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 9px 18px; padding: 0; list-style: none; }
-.about-list li { margin: 0; padding: 12px 14px; border: 1px solid var(--soft-border); border-radius: 9px; background: var(--surface-bg); line-height: 1.5; }
-.about-timeline { margin-top: 20px; }
-.about-milestone { padding: 0 0 8px; }
-.about-related-link { height: 100%; color: var(--text-color); text-decoration: none; }
-.about-related-link:hover { border-color: var(--muted-color); opacity: 1; }
-@media (max-width: 650px) {
-    .about-hero { grid-template-columns: 1fr; padding: 18px; }
-    .about-hero-image { min-height: 170px; max-height: 230px; }
-    .about-owner { flex-direction: column; align-items: flex-start; }
-    .about-owner-photo { width: 100px; height: 100px; }
-}
-
 </style>
 
 <script>
-(function () {
+(async function () {
     const root = document.getElementById("about-page");
     if (!root || root.dataset.initialized === "true") return;
     root.dataset.initialized = "true";
-
     const content = root.querySelector("#about-content");
+    const value = input => typeof input === "string" ? input.trim() : "";
+    const element = (tag, text = "", className = "") => {
+        const node = document.createElement(tag);
+        if (text) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+    };
+    const section = title => {
+        const node = element("section", "", "about-section");
+        node.append(element("h2", title));
+        return node;
+    };
+    const paragraph = (parent, text) => { if (value(text)) parent.append(element("p", value(text))); };
+    const safeImage = path => {
+        if (!value(path)) return "";
+        try {
+            const url = new URL(path, document.baseURI);
+            return url.origin === window.location.origin && ["http:", "https:"].includes(url.protocol) ? url.href : "";
+        } catch { return ""; }
+    };
+    const image = (path, alt, className) => {
+        const url = safeImage(path);
+        if (!url) return null;
+        const img = element("img", "", className);
+        img.src = url;
+        img.alt = alt;
+        img.addEventListener("error", () => img.remove(), { once: true });
+        return img;
+    };
+    const routeLink = (label, route) => {
+        const link = element("a", label, "about-link");
+        link.href = "?page=" + encodeURIComponent(route);
+        link.addEventListener("click", event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+            if (!window.ArchiveApp?.navigate) return;
+            event.preventDefault();
+            window.ArchiveApp.navigate(route);
+        });
+        return link;
+    };
+    const getJson = async (path) => {
+        try {
+            const response = await fetch(path, { cache: "no-cache" });
+            return response.ok ? await response.json() : null;
+        } catch (error) {
+            console.warn("Unable to load About data:", path, error);
+            return null;
+        }
+    };
+
+    const [data, wiki, historyIndex] = await Promise.all([
+        getJson("data/site/json/about.json"),
+        getJson("data/site/json/wiki.json"),
+        getJson("data/archive/json/items.json")
+    ]);
+    if (!root.isConnected) return;
+    if (!data?.about) {
+        content.replaceChildren(element("p", "About information could not be loaded. Please try again later.", "about-muted"));
+        return;
+    }
+    const about = data.about;
+    const project = about.archive || {};
+    const founder = about.owner || {};
     const heading = root.querySelector("#about-heading");
     const subtitle = root.querySelector("#about-subtitle");
+    heading.textContent = value(project.name) || "About CipherBan";
+    subtitle.textContent = value(project.subtitle);
+    subtitle.hidden = !value(project.subtitle);
 
-    function value(input) {
-        return typeof input === "string" ? input.trim() : "";
+    const hero = element("div", "", "about-card about-hero");
+    const heroText = element("div", "", "about-hero-text");
+    paragraph(heroText, project.description);
+    const facts = element("dl", "", "about-facts");
+    for (const [label, text] of [["Established", project.established], ["Status", wiki?.status || project.status]]) {
+        if (!value(text)) continue;
+        const fact = element("div");
+        fact.append(element("dt", label), element("dd", text));
+        facts.append(fact);
+    }
+    if (facts.children.length) heroText.append(facts);
+    hero.append(heroText);
+    const logo = image(project.image, "CipherBan logo", "about-hero-image");
+    if (logo) hero.append(logo);
+    content.replaceChildren(hero);
+
+    if (value(founder.name)) {
+        const wrapper = section(value(founder.heading) || "Founder");
+        const card = element("div", "", "about-card");
+        const header = element("div", "", "about-founder-head");
+        const portrait = image(founder.photo, founder.name, "about-founder-photo");
+        if (portrait) header.append(portrait);
+        const identity = element("div");
+        identity.append(element("h3", founder.name));
+        paragraph(identity, founder.role);
+        paragraph(identity, founder.location);
+        header.append(identity);
+        card.append(header);
+        const biography = element("div", "", "about-bio");
+        if (Array.isArray(founder.biographySections) && founder.biographySections.length) {
+            for (const entry of founder.biographySections) paragraph(biography, entry?.text);
+        } else paragraph(biography, founder.biography);
+        if (biography.children.length) card.append(biography);
+        wrapper.append(card);
+        content.append(wrapper);
     }
 
-    function element(tag, className, text) {
-        const node = document.createElement(tag);
-
-        if (className) node.className = className;
-        if (text !== undefined) node.textContent = text;
-
-        return node;
+    const history = about.history || {};
+    const records = Array.isArray(historyIndex?.items) && historyIndex.items.length
+        ? historyIndex.items : Array.isArray(history.milestones) ? history.milestones : [];
+    const historySection = section(value(history.heading) || "Development history");
+    paragraph(historySection, history.text);
+    const groups = new Map();
+    for (const record of records) {
+        const title = value(record?.title);
+        const year = String(record?.year || "");
+        if (!title) continue;
+        const group = /^\d{4}$/.test(year) ? year : "Undated";
+        if (!groups.has(group)) groups.set(group, []);
+        groups.get(group).push(record);
     }
-
-    function safeUrl(input) {
-        const raw = value(input);
-        if (!raw || raw.startsWith("//") || /[\\\\]/.test(raw)) return "";
-
-        try {
-            const parsed = new URL(raw, document.baseURI);
-            if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
-            // Local site assets may be relative paths; external HTTPS links remain supported.
-            if (!/^[a-z][a-z0-9+.-]*:/i.test(raw) && parsed.origin !== window.location.origin) return "";
-            if (parsed.origin === window.location.origin &&
-                parsed.pathname.split("/").some(part => part === "." || part === "..")) return "";
-            return parsed.href;
-        } catch (_) {
-            return "";
-        }
-    }
-
-    function link(label, url, className) {
-        const safe = safeUrl(url);
-        if (!safe || !value(label)) return null;
-
-        const a = element("a", className || "about-link", label);
-        a.href = safe;
-        a.target = "_blank";
-        a.rel = "noopener noreferrer";
-        return a;
-    }
-
-    function section(heading, className) {
-        const wrapper = element("section", className || "about-section");
-        wrapper.appendChild(element("h2", "", heading));
-        return wrapper;
-    }
-
-    function addParagraph(parent, text) {
-        const contentText = value(text);
-        if (!contentText) return;
-
-        parent.appendChild(element("p", "", contentText));
-    }
-
-    function renderFacts(archive, parent) {
-        const facts = [
-            ["Established", archive.established],
-            ["Type", archive.type],
-            ["Status", archive.status]
-        ];
-
-        const container = element("div", "about-facts");
-
-        facts.forEach(([label, text]) => {
-            if (!value(text)) return;
-
-            container.appendChild(
-                element("div", "about-fact", label + ": " + text)
-            );
-        });
-
-        if (container.children.length) parent.appendChild(container);
-    }
-
-    function renderHero(archive, parent) {
-    heading.textContent = value(archive.name) || "About";
-
-    subtitle.textContent = value(archive.subtitle);
-    subtitle.hidden = !value(archive.subtitle);
-
-    const wrapper = element("div", "about-hero");
-    const text = element("div", "about-hero-text");
-
-    addParagraph(text, archive.description);
-    renderFacts(archive, text);
-
-    if (text.children.length) {
-        wrapper.appendChild(text);
-    }
-
-    const imageUrl = safeUrl(archive.image);
-
-    if (imageUrl) {
-        const image = element("img", "about-hero-image");
-        image.src = imageUrl;
-        image.alt = value(archive.name) || "Archive image";
-        image.loading = "lazy";
-        image.addEventListener("error", () => image.remove(), { once: true });
-        wrapper.appendChild(image);
-    }
-
-    if (wrapper.children.length) {
-        parent.appendChild(wrapper);
-    }
-}
-
-    async function renderHistory(history, parent) {
-        if (!history || typeof history !== "object") return;
-
-        const wrapper = section(value(history.heading) || "History");
-        addParagraph(wrapper, history.text);
-
-        let milestones = [];
-
-        try {
-            const response = await fetch("data/archive/json/items.json", {
-                cache: "no-cache"
-            });
-            if (response.ok) {
-                const index = await response.json();
-                if (index && Array.isArray(index.items)) milestones = index.items;
+    if (groups.size) {
+        const list = element("div", "", "about-history-list");
+        for (const [year, entries] of groups) {
+            const group = element("div", "", "about-history-year");
+            group.append(element("h3", year));
+            const items = element("ul");
+            for (const entry of entries) {
+                const li = element("li");
+                const id = value(entry.record);
+                if (/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(id)) {
+                    li.append(routeLink(entry.title, "pages/archive-item.html?item=" + encodeURIComponent(id)));
+                } else li.textContent = entry.title;
+                items.append(li);
             }
-        } catch (error) {
-            console.warn("Unable to load detailed history records:", error);
+            group.append(items);
+            list.append(group);
         }
-
-        if (!milestones.length && Array.isArray(history.milestones)) {
-            milestones = history.milestones;
-        }
-
-        if (milestones.length) {
-            const timeline = element("div", "about-timeline");
-
-            milestones.forEach(item => {
-                if (!item || typeof item !== "object") return;
-
-                const milestone = element("div", "about-milestone");
-
-                const year = String(item.year || "");
-                if (year) milestone.appendChild(element("span", "about-year", year));
-
-                if (value(item.title)) {
-                    milestone.appendChild(element("h3", "", item.title));
-                }
-
-                addParagraph(milestone, item.description);
-
-                // Archive records are JSON; the website owns the shared presentation.
-                const record = value(item.record);
-                const route = record && /^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(record)
-                    ? "pages/archive-item.html?item=" + encodeURIComponent(record)
-                    : "";
-                if (route) {
-                    const open = element("a", "about-link about-milestone-link", "View archived materials");
-                    open.href = "?page=" + encodeURIComponent(route);
-                    open.addEventListener("click", event => {
-                        if (window.ArchiveApp && typeof window.ArchiveApp.navigate === "function") {
-                            event.preventDefault();
-                            window.ArchiveApp.navigate(route);
-                        }
-                    });
-                    milestone.appendChild(open);
-                }
-
-                if (milestone.children.length) timeline.appendChild(milestone);
-            });
-
-            if (timeline.children.length) wrapper.appendChild(timeline);
-        }
-
-        if (wrapper.children.length > 1) parent.appendChild(wrapper);
+        historySection.append(list);
     }
+    const historyActions = element("div", "", "about-site-actions");
+    historyActions.append(routeLink("Explore all archive records", "pages/search.html"));
+    historySection.append(historyActions);
+    content.append(historySection);
 
-    function renderOwner(owner, parent) {
-        if (!owner || typeof owner !== "object") return;
-
-        const hasInfo = [
-            owner.name, owner.role, owner.biography,
-            owner.location, owner.website, owner.photo
-        ].some(value);
-
-        if (!hasInfo) return;
-
-        const wrapper = section(value(owner.heading) || "About the Owner");
-        const card = element("div", "about-owner");
-
-        const imageUrl = safeUrl(owner.photo);
-
-        if (imageUrl) {
-            const image = element("img", "about-owner-photo");
-            image.src = imageUrl;
-            image.alt = value(owner.name) || "Owner portrait";
-            image.loading = "lazy";
-            image.addEventListener("error", () => image.remove(), { once: true });
-            card.appendChild(image);
-        }
-
-        const details = element("div", "about-owner-details");
-
-        if (value(owner.name)) {
-            details.appendChild(element("h3", "", owner.name));
-        }
-
-        if (value(owner.role)) {
-            details.appendChild(
-                element("p", "about-owner-role", owner.role)
-            );
-        }
-
-        if (Array.isArray(owner.biographySections) && owner.biographySections.length) {
-            owner.biographySections.forEach(item => {
-                if (!item || typeof item !== "object") return;
-                if (value(item.heading)) {
-                    details.appendChild(element("h4", "about-owner-subheading", item.heading));
-                }
-                addParagraph(details, item.text);
-            });
-        } else {
-            addParagraph(details, owner.biography);
-        }
-        addParagraph(details, owner.location);
-
-        const website = link("Visit website", owner.website);
-        if (website) details.appendChild(website);
-
-        card.appendChild(details);
-        wrapper.appendChild(card);
-        parent.appendChild(wrapper);
+    const mission = about.mission || {};
+    if (value(mission.text)) {
+        const wrapper = section(value(mission.heading) || "About this website");
+        const card = element("div", "", "about-card about-site");
+        paragraph(card, mission.text);
+        const actions = element("div", "", "about-site-actions");
+        actions.append(routeLink("News and announcements", "pages/news.html"), routeLink("Contacts and project links", "pages/contacts.html"));
+        card.append(actions);
+        wrapper.append(card);
+        content.append(wrapper);
     }
-
-    function renderOrganization(org, parent) {
-        if (!org || typeof org !== "object") return;
-
-        const hasInfo = [
-            org.name, org.type, org.description, org.website
-        ].some(value) ||
-        (Array.isArray(org.people) && org.people.length > 0);
-
-        if (!hasInfo) return;
-
-        const wrapper = section(value(org.heading) || "Organization");
-
-        if (value(org.name)) {
-            wrapper.appendChild(element("h3", "", org.name));
-        }
-
-        if (value(org.type)) {
-            wrapper.appendChild(element("p", "about-muted", org.type));
-        }
-
-        addParagraph(wrapper, org.description);
-
-        const website = link("Organization website", org.website);
-        if (website) wrapper.appendChild(website);
-
-        if (Array.isArray(org.people) && org.people.length) {
-            const grid = element("div", "about-grid");
-
-            org.people.forEach(person => {
-                if (!person || typeof person !== "object") return;
-                if (!value(person.name) && !value(person.role)) return;
-
-                const card = element("div", "about-card");
-
-                if (value(person.name)) {
-                    card.appendChild(element("h3", "", person.name));
-                }
-
-                addParagraph(card, person.role);
-                grid.appendChild(card);
-            });
-
-            if (grid.children.length) wrapper.appendChild(grid);
-        }
-
-        if (wrapper.children.length > 1) parent.appendChild(wrapper);
-    }
-
-    function renderCollection(collection, parent) {
-        if (!collection || typeof collection !== "object") return;
-        const wrapper = section(value(collection.heading) || "The Collection");
-        addParagraph(wrapper, collection.description);
-        if (Array.isArray(collection.categories) && collection.categories.length) {
-            const list = element("ul", "about-list");
-            collection.categories.forEach(item => {
-                if (value(item)) list.appendChild(element("li", "", item));
-            });
-            if (list.children.length) wrapper.appendChild(list);
-        }
-        addParagraph(wrapper, collection.approach);
-        if (wrapper.children.length > 1) parent.appendChild(wrapper);
-    }
-
-    function renderMission(mission, parent) {
-        if (!mission || typeof mission !== "object" || !value(mission.text)) return;
-        const wrapper = section(value(mission.heading) || "Project Objectives");
-        const card = element("div", "about-mission-card");
-        addParagraph(card, mission.text);
-        wrapper.appendChild(card);
-        parent.appendChild(wrapper);
-    }
-
-    function renderCustomSections(sections, parent) {
-        if (!Array.isArray(sections)) return;
-        const valid = sections.filter(item =>
-            item && typeof item === "object" &&
-            (value(item.heading) || value(item.text))
-        );
-        if (!valid.length) return;
-        const wrapper = section("Project Details");
-        const grid = element("div", "about-grid about-topic-grid");
-        valid.forEach(item => {
-            const card = element("article", "about-card about-topic-card");
-            card.appendChild(element("h3", "", value(item.heading) || "Additional Information"));
-            addParagraph(card, item.text);
-            grid.appendChild(card);
-        });
-        wrapper.appendChild(grid);
-        parent.appendChild(wrapper);
-    }
-
-    function renderRelatedLinks(links, parent) {
-        if (!Array.isArray(links)) return;
-
-        const cards = element("div", "about-grid");
-
-        links.forEach(item => {
-            if (!item || typeof item !== "object") return;
-
-            const a = link(value(item.label) || "Learn more", item.url, "about-related-link");
-            if (!a) return;
-
-            addParagraph(a, item.description);
-            cards.appendChild(a);
-        });
-
-        if (!cards.children.length) return;
-
-        const wrapper = section("Related Resources");
-        wrapper.appendChild(cards);
-        parent.appendChild(wrapper);
-    }
-
-    async function render(data) {
-        const about = data && data.about;
-
-        if (!about || typeof about !== "object") {
-            content.replaceChildren(
-                element("p", "about-error", "About information is not available yet.")
-            );
-            return;
-        }
-
-        content.replaceChildren();
-
-        renderHero(about.archive || {}, content);
-        renderOwner(about.owner, content);
-        await renderHistory(about.history, content);
-        renderOrganization(about.organization, content);
-        renderCollection(about.collection, content);
-        renderMission(about.mission, content);
-        renderCustomSections(about.sections, content);
-        renderRelatedLinks(about.relatedLinks, content);
-
-        if (!content.children.length) {
-            content.appendChild(
-                element("p", "about-muted", "About information has not been added yet.")
-            );
-        }
-    }
-
-    async function initialize() {
-        try {
-            const response = await fetch("data/site/json/about.json", {
-                cache: "no-cache"
-            });
-
-            if (!response.ok) {
-                throw new Error("Unable to load About information (" + response.status + ").");
-            }
-
-            const data = await response.json();
-            await render(data);
-        } catch (error) {
-            console.error("About page error:", error);
-
-            content.replaceChildren(
-                element("p", "about-error", "About information could not be loaded. Please try again later.")
-            );
-        }
-    }
-
-    initialize();
 })();
 </script>
