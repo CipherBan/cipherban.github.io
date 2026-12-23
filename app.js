@@ -282,7 +282,7 @@ function applySiteSettings(settings) {
 
 async function loadSiteSettings() {
     try {
-        const response = await fetch("data/site.json", {
+        const response = await fetch("data/site/json/site.json", {
             cache: "no-cache"
         });
 
