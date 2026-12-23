@@ -727,6 +727,7 @@ function renderTree(items, parent) {
 
             link.type = "button";
             link.className = "nav-link folder-link";
+            if (item.archiveRoot) link.dataset.archiveRoot = "true";
             link.innerHTML = icons.folder;
             const label = document.createElement("span");
             label.className = "nav-label";
@@ -923,6 +924,19 @@ window.ArchiveApp = {
         navigate(null);
     },
 
+    browseArchive() {
+        const folder = navigation.querySelector("[data-archive-root]");
+        if (!folder) {
+            navigate("pages/search.html");
+            return;
+        }
+        if (isMobile()) appShell.classList.add("sidebar-open");
+        else appShell.classList.remove("sidebar-collapsed");
+        sidebarToggle.setAttribute("aria-expanded", "true");
+        if (folder.getAttribute("aria-expanded") !== "true") folder.click();
+        folder.focus();
+    },
+
     getCurrentPage() {
         return getCurrentFile();
     }
@@ -988,6 +1002,7 @@ async function initialize() {
             {
                 title: "Archive",
                 type: "folder",
+                archiveRoot: true,
                 children: archiveData.navigation || []
             }
         ];

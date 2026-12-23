@@ -38,6 +38,7 @@
     margin: 0;
     line-height: 1.75;
 }
+#archive-home .home-hero-copy > p:not(.home-hero-kicker) + p { margin-top: 10px; }
 #archive-home .home-hero-actions {
     display: flex;
     flex-wrap: wrap;
@@ -302,19 +303,16 @@
     };
 
     async function render() {
-        const [index, search, aboutData, contactData, newsData] = await Promise.all([
+        const [index, search, newsData] = await Promise.all([
             getJson("data/site/json/index.json"),
             getJson("data/archive-search.json"),
-            getJson("data/site/json/about.json"),
-            getJson("data/site/json/contacts.json"),
             getJson("data/site/json/news.json")
         ]);
 
         if (!root.isConnected) return;
 
         const home = index.home || {};
-        const archive = aboutData.about?.archive || {};
-        const contact = contactData.contact || {};
+        const welcome = home.welcome || {};
         const news = (Array.isArray(newsData.items) ? newsData.items : [])
             .filter(item => item && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug || "") && typeof item.title === "string" && item.title.trim())
             .slice()
@@ -487,22 +485,23 @@ const section = (config, defaultHeading, list) => {
 };
         
         root.innerHTML = `
+            ${welcome.enabled === false ? "" : `
             <section class="home-hero" aria-labelledby="home-hero-title">
                 <div class="home-hero-copy">
-                    <p class="home-hero-kicker">CIPHERBAN</p>
-                    <h1 id="home-hero-title">CipherBan Project Archive</h1>
-                    <p>The official place to learn about CipherBan, follow project news and explore the design and technical history behind its development.</p>
+                    <h1 id="home-hero-title">${esc(welcome.heading || index.title || "CipherBan Info")}</h1>
+                    <p>${esc(welcome.subtitle || "A cryptographic platform for content publishing and communication.")}</p>
+                    <p>${esc(welcome.description || index.description || "Official project information, news and development records.")}</p>
                     <div class="home-hero-actions">
-                        <button type="button" data-action="explore">Browse the archive</button>
-                        <button type="button" data-action="search">Search records</button>
+                        <button type="button" data-action="explore">${esc(welcome.primaryButton?.label || "Browse the archive")}</button>
+                        <button type="button" data-action="search">${esc(welcome.secondaryButton?.label || "Search records")}</button>
                     </div>
                 </div>
                 <div class="home-hero-collage" aria-label="A collage of CipherBan design and development archive images">
-                    <figure><img src="data/archive/media/cbarch.png" alt="CipherBan archive identity" loading="eager"></figure>
+                    <figure><img src="${esc(welcome.image || "data/archive/media/cbarch.png")}" alt="CipherBan archive identity" loading="eager"></figure>
                     <figure><img src="data/archive/media/11_11_2024_logo.png" alt="Historical CipherBan logo artwork" loading="lazy"></figure>
-                    <figure><img src="data/archive/media/03_03_2025_footer_logo.png" alt="Early CipherBan design sketch" loading="lazy"></figure>
+                    <figure><img src="data/archive/media/03_03_2025_footer_logo.png" alt="Early CipherBan footer logo" loading="lazy"></figure>
                 </div>
-            </section>
+            </section>`}
 
             ${news.length ? `
                 <section class="home-section home-news" aria-labelledby="home-news-heading">
@@ -516,7 +515,7 @@ const section = (config, defaultHeading, list) => {
                                     <div class="home-news-meta"><span class="news-type">${item.type === "announcement" ? "Announcement" : "News"}</span>${date ? `<span aria-hidden="true">·</span><time datetime="${esc(date)}">${esc(date)}</time>` : ""}</div>
                                     <h3>${esc(item.title)}</h3>
                                     ${item.summary ? `<p>${esc(item.summary)}</p>` : ""}
-                                    ${slug ? `<a href="news/${encodeURIComponent(slug)}/">Read more</a>` : ""}
+                                    ${slug ? `<a href="news/${encodeURIComponent(slug)}/" aria-label="Read more: ${esc(item.title)}">Read more</a>` : ""}
                                 </article>
                             `;
                         }).join("")}
@@ -574,12 +573,7 @@ root.querySelectorAll(".home-card-visual img").forEach(img => {
         const action = actionButton.dataset.action;
 
         if (action === "explore") {
-            getJson("data/archive-search.json").then(data => {
-                const first = data.items?.find(item =>
-                    (item.file?.startsWith("pages/archive-item.html?item=") || item.file?.startsWith("archive/"))
-                );
-                if (first) window.ArchiveApp.navigate(first.file);
-            });
+            window.ArchiveApp.browseArchive();
         }
 
         if (action === "search") {
