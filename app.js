@@ -5,10 +5,52 @@ const content = document.getElementById("page-content");
 
 /* Desktop grab-to-scroll: only begin on the shared shell or page container itself. */
 function enableGrabScroll(scroller, pageContainer) {
-    if (!scroller || !pageContainer) return;
+    if (!scroller || !pageContainer) return () => {};
 
     let drag = null;
     let suppressClick = false;
+    let momentumFrame = 0;
+
+    // Velocity (pixels/ms) decays exponentially after a quick release.
+    const momentumDecay = 190;
+    const maxVelocity = 2.8;
+    const minVelocity = 0.035;
+    const recentMotion = 100;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function stopMomentum() {
+        if (momentumFrame) cancelAnimationFrame(momentumFrame);
+        momentumFrame = 0;
+    }
+
+    function startMomentum(samples) {
+        stopMomentum();
+        if (reducedMotion.matches || samples.length < 2) return;
+        const first = samples[0];
+        const last = samples[samples.length - 1];
+        const started = performance.now();
+        if (started - last.time > 85) return; // A stationary release does not fling.
+        let velocity = Math.max(-maxVelocity, Math.min(maxVelocity,
+            (last.top - first.top) / Math.max(16, last.time - first.time)));
+        if (Math.abs(velocity) < minVelocity) return;
+
+        let position = scroller.scrollTop;
+        let previous = started;
+        function step(now) {
+            momentumFrame = 0;
+            if (reducedMotion.matches || now - started > 950) return;
+            const dt = Math.max(0, now - previous);
+            previous = now;
+            const damping = Math.exp(-dt / momentumDecay);
+            position += velocity * momentumDecay * (1 - damping);
+            velocity *= damping;
+            const limit = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+            scroller.scrollTop = Math.max(0, Math.min(limit, position));
+            if (position <= 0 || position >= limit || Math.abs(velocity) < minVelocity) return;
+            momentumFrame = requestAnimationFrame(step);
+        }
+        momentumFrame = requestAnimationFrame(step);
+    }
 
     function canGrab(event) {
         const target = event.target;
@@ -40,7 +82,10 @@ function enableGrabScroll(scroller, pageContainer) {
     scroller.addEventListener("pointerdown", event => {
         suppressClick = false;
         if (drag || event.button !== 0 || !event.isPrimary || !canGrab(event)) return;
-        drag = { id: event.pointerId, startY: event.clientY, startTop: scroller.scrollTop, active: false };
+        drag = {
+            id: event.pointerId, startY: event.clientY, startTop: scroller.scrollTop, active: false,
+            samples: [{ time: performance.now(), top: scroller.scrollTop }]
+        };
         event.preventDefault();
     });
 
@@ -63,22 +108,30 @@ function enableGrabScroll(scroller, pageContainer) {
         }
         event.preventDefault();
         scroller.scrollTop = drag.startTop - delta;
+        const samples = drag.samples;
+        const now = performance.now();
+        const last = samples[samples.length - 1];
+        if (last.top !== scroller.scrollTop) {
+            samples.push({ time: now, top: scroller.scrollTop });
+            while (samples.length > 2 && now - samples[0].time > recentMotion) samples.shift();
+        }
     }, { passive: false });
 
-    function finishDrag() {
+    function finishDrag(withMomentum = false) {
         if (!drag) return;
-        const { id, active } = drag;
+        const { id, active, samples } = drag;
         drag = null;
         scroller.classList.remove("grab-scrolling", "grab-scroll-ready");
         if (scroller.hasPointerCapture(id)) scroller.releasePointerCapture(id);
         if (active) {
             suppressClick = true;
             setTimeout(() => { suppressClick = false; }, 0);
+            if (withMomentum) startMomentum(samples);
         }
     }
 
     window.addEventListener("pointerup", event => {
-        if (drag?.id === event.pointerId) finishDrag();
+        if (drag?.id === event.pointerId) finishDrag(true);
     });
     window.addEventListener("pointercancel", event => {
         if (drag?.id === event.pointerId) finishDrag();
@@ -86,7 +139,14 @@ function enableGrabScroll(scroller, pageContainer) {
     scroller.addEventListener("lostpointercapture", event => {
         if (drag?.id === event.pointerId) finishDrag();
     });
-    window.addEventListener("blur", finishDrag);
+    // New interaction immediately interrupts coasting, including outside the content.
+    window.addEventListener("pointerdown", stopMomentum, true);
+    window.addEventListener("wheel", stopMomentum, { capture: true, passive: true });
+    window.addEventListener("keydown", stopMomentum, true);
+    window.addEventListener("blur", () => {
+        stopMomentum();
+        finishDrag();
+    });
     scroller.addEventListener("pointerleave", () => {
         if (!drag) scroller.classList.remove("grab-scroll-ready");
     });
@@ -96,9 +156,10 @@ function enableGrabScroll(scroller, pageContainer) {
         event.preventDefault();
         event.stopImmediatePropagation();
     }, true);
+    return stopMomentum;
 }
 
-enableGrabScroll(content.closest(".content"), content);
+const stopGrabMomentum = enableGrabScroll(content.closest(".content"), content);
 
 
 const mediaModal = document.getElementById("archive-media-modal");
@@ -743,6 +804,7 @@ function renderSidebar(items) {
 -------------------------------------------------- */
 
 async function loadPage(file) {
+    stopGrabMomentum();
     const thisRequest = ++navigationToken;
 
     if (activeRequest) {
