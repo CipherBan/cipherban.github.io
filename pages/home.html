@@ -249,10 +249,10 @@
 
     async function render() {
         const [index, search, aboutData, contactData, announcementData] = await Promise.all([
-            getJson("data/index.json"),
+            getJson("data/site/json/index.json"),
             getJson("data/archive-search.json"),
-            getJson("data/about.json"),
-            getJson("data/contacts.json"),
+            getJson("data/site/json/about.json"),
+            getJson("data/site/json/contacts.json"),
             getJson("data/announcements.json")
         ]);
 
@@ -460,9 +460,9 @@ const section = (config, defaultHeading, list) => {
                     </div>
                 </div>
                 <div class="home-hero-collage" aria-label="A collage of CipherBan design and development archive images">
-                    <figure><img src="data/archive/folder/media/cbarch.png" alt="CipherBan archive identity" loading="eager"></figure>
-                    <figure><img src="data/archive/folder/media/11_11_2024_logo.png" alt="Historical CipherBan logo artwork" loading="lazy"></figure>
-                    <figure><img src="data/archive/folder/media/6-11-2024-retro-style-sketch.jpg" alt="Early CipherBan design sketch" loading="lazy"></figure>
+                    <figure><img src="data/archive/media/cbarch.png" alt="CipherBan archive identity" loading="eager"></figure>
+                    <figure><img src="data/archive/media/11_11_2024_logo.png" alt="Historical CipherBan logo artwork" loading="lazy"></figure>
+                    <figure><img src="data/archive/media/6-11-2024-retro-style-sketch.jpg" alt="Early CipherBan design sketch" loading="lazy"></figure>
                 </div>
             </section>
 
