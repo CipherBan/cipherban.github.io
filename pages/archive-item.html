@@ -40,13 +40,15 @@
 .archive-entry .archive-item-body figcaption{margin-top:8px;color:var(--muted-color);font-size:13px}
 .archive-entry .archive-item-body pre{max-width:100%;max-height:65vh;overflow:auto;padding:16px;border:1px solid var(--soft-border);border-radius:10px;background:var(--surface-bg);white-space:pre;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
 .archive-entry .archive-source{border:1px solid var(--soft-border);border-radius:10px;overflow:hidden;margin:18px 0}
-.archive-entry .archive-source-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--soft-border);background:var(--hover-bg)}
-.archive-entry .archive-source-filename{font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;min-width:0}
-.archive-entry .archive-source-toolbar button{font:inherit;font-size:12px;color:var(--text-color);border:1px solid var(--soft-border);border-radius:5px;background:var(--surface-bg);padding:5px 10px;cursor:pointer}
+.archive-entry .archive-source-toolbar{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--soft-border);background:var(--hover-bg)}
+.archive-entry .archive-source-filename{flex:1 1 180px;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;min-width:0}
+.archive-entry .archive-source-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-left:auto;max-width:100%;min-width:0}
+.archive-entry .archive-source-toolbar button{flex:0 0 auto;white-space:nowrap;font:inherit;font-size:12px;color:var(--text-color);border:1px solid var(--soft-border);border-radius:5px;background:var(--surface-bg);padding:5px 10px;cursor:pointer}
 .archive-entry .archive-source-toolbar button:disabled{opacity:.45;cursor:default}
 .archive-entry .archive-source pre{margin:0;border:0;border-radius:0}
 .archive-entry .archive-source pre:focus-visible{outline:2px solid var(--muted-color);outline-offset:-2px}
-.archive-entry .archive-source-feedback{font-size:12px;color:var(--muted-color)}
+.archive-entry .archive-source-feedback{font-size:12px;color:var(--muted-color);text-align:right;overflow-wrap:anywhere}
+.archive-entry .archive-source-feedback:empty{display:none}
 .archive-entry .archive-item-body iframe{display:block;width:100%;height:min(82vh,900px);min-height:420px;border:1px solid var(--soft-border);border-radius:10px;background:#fff}
 .archive-entry .archive-item-details{display:flex;flex-wrap:wrap;gap:16px;border-top:1px solid var(--soft-border);margin-top:30px;padding-top:15px}
 .archive-entry .archive-item-details h3{font-size:14px;margin:0 0 8px}
@@ -189,10 +191,13 @@
               await navigator.clipboard.writeText(code.textContent);
               feedback.textContent = "Copied";
             } catch {
-              feedback.textContent = "Copy unavailable. Select the code or download the source.";
+              feedback.textContent = "Copy failed — use download.";
             }
           });
-          toolbar.append(filename, copy, feedback);
+          const actions = document.createElement("div");
+          actions.className = "archive-source-actions";
+          actions.append(feedback, copy);
+          toolbar.append(filename, actions);
           pre.append(code);
           el.append(toolbar, pre);
           // Text only: never render or execute archived source code.
