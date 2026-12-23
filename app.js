@@ -47,7 +47,7 @@ function archiveAssetUrl(path) {
 
 function openArchiveImage(path, altText = "") {
     const canonical = canonicalArchivePath(path);
-    if (!canonical || !/\.(png|jpe?g|gif|webp|avif|bmp)$/i.test(canonical)) return false;
+    if (!canonical || !/\.(png|jpe?g|gif|webp|avif|bmp|svg|ico)$/i.test(canonical)) return false;
     const url = archiveAssetUrl(canonical);
     mediaImage.onload = () => mediaModal.classList.add("is-open");
     mediaImage.onerror = () => {
@@ -94,7 +94,7 @@ document.addEventListener("keydown", event => {
 
 content.addEventListener("click", event => {
     const link = event.target.closest("a[href]");
-    if (!link) return;
+    if (!link || link.hasAttribute("download") || link.target === "_blank") return;
 
     let target;
     try {
@@ -112,7 +112,7 @@ content.addEventListener("click", event => {
 
     const ext = (path.match(/\.([^.]+)$/) || [, ""])[1].toLowerCase();
     const rawPath = path.replace(/^\//, "");
-    if (["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp"].includes(ext)) {
+    if (["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "svg", "ico"].includes(ext)) {
         event.preventDefault();
         const alt = link.querySelector("img")?.alt || link.textContent.trim();
         openArchiveImage(rawPath, alt);
@@ -123,8 +123,6 @@ content.addEventListener("click", event => {
         downloadArchiveAsset(rawPath);
         return;
     }
-    if (link.hasAttribute("download")) return;
-
     event.preventDefault();
     const relativePath = canonicalArchivePath(rawPath) || rawPath;
     const viewerRoute =
@@ -521,8 +519,12 @@ function createPageButton(item, className) {
     button.type = "button";
     button.dataset.page = item.file;
 
-    button.innerHTML =
-        `${getPageIcon(item.title)}<span>${formatDisplayName(item.title)}</span>`;
+    const label = document.createElement("span");
+    label.className = "nav-label";
+    label.textContent = formatDisplayName(item.title);
+    button.title = label.textContent;
+    button.innerHTML = getPageIcon(item.title);
+    button.append(label);
 
     button.addEventListener("click", () => openPage(item));
 
@@ -557,8 +559,12 @@ function renderTree(items, parent) {
 
             link.type = "button";
             link.className = "nav-link folder-link";
-            link.innerHTML =
-                `${icons.folder}<span>${formatDisplayName(item.title)}</span>`;
+            link.innerHTML = icons.folder;
+            const label = document.createElement("span");
+            label.className = "nav-label";
+            label.textContent = formatDisplayName(item.title);
+            link.title = label.textContent;
+            link.append(label);
 
             link.setAttribute("aria-expanded", "false");
 
@@ -593,14 +599,17 @@ function renderTree(items, parent) {
 
             const icon = document.createElement("span");
             icon.innerHTML = icons.file;
+            icon.className = "nav-file-icon";
 
             const label = document.createElement("span");
+            label.className = "nav-label";
             label.textContent = item.title;
+            link.title = item.title;
 
             link.append(icon, label);
             link.addEventListener("click", () => {
                 const extension = (item.file.match(/\.([^.]+)$/) || [, ""])[1].toLowerCase();
-                if (["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp"].includes(extension)) {
+                if (["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "svg", "ico"].includes(extension)) {
                     openArchiveImage(item.file, item.title);
                 } else if (extension === "pdf") {
                     downloadArchiveAsset(item.file);

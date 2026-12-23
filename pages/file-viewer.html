@@ -117,7 +117,7 @@
     openLink.hidden = false;
     downloadLink.href = fileUrl.href;
     downloadLink.hidden = false;
-    const imageTypes = ["png","jpg","jpeg","gif","webp","avif","bmp"];
+    const imageTypes = ["png","jpg","jpeg","gif","webp","avif","bmp","svg","ico"];
     const audioTypes = ["mp3","wav","ogg","m4a","aac","flac"];
     const videoTypes = ["mp4","webm","ogv","mov","m4v"];
     const sourceTypes = {
@@ -137,9 +137,12 @@
     if (imageTypes.includes(extension)) {
       description.textContent = "Image preview. The original file remains available to open or download.";
       const image = document.createElement("img");
-      image.src = fileUrl.href;
       image.alt = filename;
+      image.addEventListener("error", () => {
+        showMessage("The image could not be loaded. Check that the original file is available and supported by your browser.", true);
+      }, { once: true });
       stage.replaceChildren(image);
+      image.src = fileUrl.href;
     } else if (extension === "pdf") {
       description.textContent = "PDF file. Use the original-file links above to open or download it with a PDF reader on your device.";
       showMessage("This archive does not embed PDF files in the page. Open the original file in a PDF reader or download it to avoid inconsistent browser preview and editing controls.");

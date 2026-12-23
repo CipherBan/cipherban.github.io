@@ -6,7 +6,8 @@
     <p id="archive-item-description"></p>
   </header>
   <figure class="archive-item-thumbnail" id="archive-item-thumbnail" hidden>
-    <img id="archive-item-image" alt="">
+    <a id="archive-item-image-link" aria-label="View archive image"><img id="archive-item-image" alt=""></a>
+    <figcaption><a id="archive-item-image-view">View image</a></figcaption>
   </figure>
   <section class="archive-item-body" id="archive-item-body" aria-label="Archive content"></section>
   <section class="archive-item-details" id="archive-item-details" hidden></section>
@@ -20,6 +21,7 @@
 .archive-entry .archive-item-thumbnail{margin:22px 0;text-align:center}
 .archive-entry .archive-item-thumbnail img{display:block;margin:0 auto;max-width:100%;max-height:360px;object-fit:contain;border-radius:10px}
 .archive-entry .archive-item-thumbnail img{max-width:100%;max-height:520px;object-fit:contain;border-radius:10px}
+.archive-entry .archive-item-thumbnail figcaption{margin-top:8px;font-size:13px}
 .archive-entry .archive-item-body section{margin:26px 0}
 .archive-entry .archive-item-body h2{font-size:1.3em;margin:26px 0 8px}
 .archive-entry .archive-item-body figure{margin:18px 0}
@@ -84,6 +86,8 @@
     get("#archive-item-meta").textContent = [record.date || "", record.featured ? "Featured" : ""].filter(Boolean).join(" · ");
     const thumb = safeAsset(record.thumbnail);
     if (thumb && (item === "item-1" || !Array.isArray(record.blocks))) {
+      get("#archive-item-image-link").href = thumb;
+      get("#archive-item-image-view").href = thumb;
       get("#archive-item-image").src = thumb;
       get("#archive-item-image").alt = record.title || "Archive image";
       get("#archive-item-thumbnail").hidden = false;
@@ -108,7 +112,8 @@
         const url = safeAsset(block.path);
         if (url) {
           el = document.createElement("figure");
-          const a = link(url, "");
+          const a = document.createElement("a");
+          a.href = url;
           const img = document.createElement("img");
           img.src = url;
           img.alt = block.alt || record.title || "";
@@ -141,20 +146,22 @@
         }
       } else if (block.type === "embed") {
         const url = safeExternal(block.url);
-        if (url && url === "https://konstantinekadaria.github.io/key-tools/") {
+        if (url === "https://cipherban.github.io/key-tools/") {
           el = document.createElement("section");
           const iframe = document.createElement("iframe");
           iframe.title = block.title || "Embedded Key Tools";
           iframe.src = url;
           iframe.loading = "lazy";
           iframe.referrerPolicy = "strict-origin-when-cross-origin";
-          // Keep the cross-origin tool isolated; do not grant allow-same-origin.
+          // Keep the embedded tool isolated, even when served from the same origin.
           iframe.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-downloads allow-popups");
           iframe.setAttribute("allow", "clipboard-read; clipboard-write");
           const fallback = document.createElement("p");
           fallback.className = "archive-embed-fallback";
           fallback.textContent = "If the embedded tool does not load, open Key Tools directly: ";
           const direct = link(url, "Open Key Tools");
+          direct.target = "_blank";
+          direct.rel = "noopener noreferrer";
           fallback.append(direct);
           el.append(iframe, fallback);
         }

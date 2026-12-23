@@ -293,6 +293,19 @@ body {
     cursor: pointer;
 }
 
+.nav-link .nav-label {
+    flex: 1 1 0%;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.nav-link .nav-file-icon {
+    flex: 0 0 auto;
+    display: flex;
+}
+
 .nav-link:hover,
 .nav-link.active {
     background: var(--hover-bg);
@@ -973,6 +986,16 @@ body {
 
 
 
+
+/* Theme-independent transparency background for archive image previews. */
+.archive-media-modal-content img,
+.archive-file-stage img,
+.archive-entry .archive-item-thumbnail img,
+.archive-entry .archive-item-body figure img {
+    background-color: #e2e2e2;
+    background-image: conic-gradient(#c9c9c9 25%, #e2e2e2 0 50%, #c9c9c9 0 75%, #e2e2e2 0);
+    background-size: 20px 20px;
+}
 
 /* Reusable archive image preview */
 .archive-media-modal {
