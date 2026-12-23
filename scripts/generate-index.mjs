@@ -48,6 +48,7 @@ async function scan(directory, relative = "") {
                 tags: stringArray(metadata.tags), keywords: stringArray(metadata.keywords),
                 searchText: text(metadata.searchText), featured: metadata.featured === true,
                 thumbnail: text(metadata.thumbnail),
+                cardThumbnail: text(metadata.cardThumbnail), thumbnailStyle: text(metadata.thumbnailStyle),
                 folder: folder === "." ? "" : folder, filename, file: route
             });
             items.push({ title, type: "page", file: route });
