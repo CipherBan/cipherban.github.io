@@ -2,7 +2,7 @@
 
 Add entries to `data/announcements.json`. Each entry generates a standalone, shareable page at:
 
-`/announcements/<slug>/`
+`/news/<slug>/`
 
 Example:
 
