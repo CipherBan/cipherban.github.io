@@ -1,4 +1,4 @@
-name: Build and deploy My Archive
+name: Build and deploy CipherBan Info
 
 on:
   push:
@@ -42,19 +42,13 @@ jobs:
       - name: Combine website and archive
         run: |
           rm -rf archive storage-data
-          mkdir -p archive storage-data
-
-          if [ ! -d storage/archive ]; then
-            echo "Storage repository does not contain archive/."
-            exit 1
-          fi
+          mkdir -p storage-data
 
           if [ ! -d storage/data ]; then
             echo "Storage repository does not contain data/."
             exit 1
           fi
 
-          cp -a storage/archive/. archive/
           cp -a storage/data/. storage-data/
 
           
