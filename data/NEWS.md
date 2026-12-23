@@ -1,6 +1,6 @@
 # Publishing CipherBan news and announcements
 
-Add entries to `CipherBan/storage/data/site/json/news.json`. Each entry generates a standalone, shareable page at:
+Add entries to `CipherBan/storage/data/site/json/news.json`. Each entry generates a shareable HTML document at:
 
 `/news/<slug>/`
 
@@ -37,6 +37,6 @@ Example:
 - `body` — optional array of plain-text paragraphs. Do not put HTML or scripts here.
 - `image` — optional HTTPS image URL for social previews.
 
-The GitHub Actions deployment generates static HTML pages with Open Graph metadata. Share the generated article URL on LinkedIn; the original content remains on the Cipherban website.
+The deployment generates HTML with article content and Open Graph metadata. A direct browser visit redirects to the shared site shell, which fetches the generated article document and renders only its content through `pages/news-item.html`. No site layout is duplicated in individual articles. Visitors without JavaScript can read the static fallback. The Copy article link button copies the original shareable URL for LinkedIn.
 
 After editing the storage JSON file, run the website's Build and deploy CipherBan Info workflow and wait for it to complete before sharing the new URL.

@@ -1,0 +1,99 @@
+<article class="news-article" id="news-article-view" aria-live="polite">
+    <p>Loading article…</p>
+</article>
+<script>
+(async () => {
+    const root = document.getElementById("news-article-view");
+    if (!root) return;
+    const current = window.ArchiveApp.getCurrentPage();
+    const query = (current || "").split("?")[1] || "";
+    const slug = new URLSearchParams(query).get("slug") || "";
+    const stillCurrent = () => root.isConnected && window.ArchiveApp.getCurrentPage() === current;
+    const element = (tag, text, className) => {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text) el.textContent = text;
+        return el;
+    };
+    const back = () => {
+        const link = element("a", "All news");
+        link.href = "?page=pages/news.html";
+        link.addEventListener("click", event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            window.ArchiveApp.navigate("pages/news.html");
+        });
+        return link;
+    };
+    const error = message => {
+        if (!stillCurrent()) return;
+        root.replaceChildren(element("h1", "Article unavailable"), element("p", message), back());
+    };
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+        error("The article address is invalid.");
+        return;
+    }
+    const shareUrl = new URL("news/" + encodeURIComponent(slug) + "/", document.baseURI);
+    try {
+        const response = await fetch(shareUrl.href, { cache: "no-cache" });
+        if (!response.ok) throw new Error("Article not found.");
+        const parsed = new DOMParser().parseFromString(await response.text(), "text/html");
+        const article = parsed.querySelector("#news-article") || parsed.querySelector("main");
+        const title = article?.querySelector("h1")?.textContent.trim();
+        const body = article?.querySelector(".body");
+        if (!title || !body) throw new Error("Invalid article content.");
+        if (!stillCurrent()) return;
+
+        // Extract only the generated article's content. Never activate its
+        // redirect script, metadata, CSS or any other document-level elements.
+        const parts = [];
+        const eyebrow = article.querySelector(".eyebrow")?.textContent;
+        if (eyebrow) parts.push(element("p", eyebrow, "eyebrow"));
+        const date = article.querySelector("time");
+        if (date) {
+            const time = element("time", date.textContent);
+            time.dateTime = date.getAttribute("datetime") || "";
+            parts.push(time);
+        }
+        parts.push(element("h1", title));
+        const summary = article.querySelector(".summary")?.textContent;
+        if (summary) parts.push(element("p", summary, "summary"));
+        const renderedBody = element("div", "", "body");
+        for (const p of body.querySelectorAll(":scope > p")) {
+            const emailLink = p.querySelector("a[href^='mailto:']");
+            const email = emailLink?.getAttribute("href").slice(7) || "";
+            if (/^[a-zA-Z0-9._+-]+@cipherban\.com$/i.test(email)) {
+                const paragraph = element("p", "", "contact");
+                const link = element("a", emailLink.textContent);
+                link.href = "mailto:" + email;
+                paragraph.append(link);
+                renderedBody.append(paragraph);
+            } else {
+                renderedBody.append(element("p", p.textContent));
+            }
+        }
+        parts.push(renderedBody);
+        const actions = element("div", "", "article-actions");
+        const copy = element("button", "Copy article link");
+        copy.type = "button";
+        const status = element("p", "", "share-status");
+        status.setAttribute("role", "status");
+        copy.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(shareUrl.href);
+                status.textContent = "Article link copied.";
+            } catch {
+                status.textContent = shareUrl.href;
+            }
+        });
+        actions.append(back(), copy);
+        parts.push(actions, status);
+        root.replaceChildren(...parts);
+        document.getElementById("breadcrumb-current").textContent = "News / " + title;
+        document.title = title + " | CipherBan Info";
+    } catch (err) {
+        console.warn("Unable to load news article:", err);
+        error("This article could not be loaded. It may have been moved or is temporarily unavailable.");
+    }
+})();
+</script>

@@ -65,6 +65,7 @@ async function main() {
         const type = item.type === "announcement" ? "Announcement" : "News";
         const email = typeof item.contactEmail === "string" && /^[a-zA-Z0-9._+-]+@cipherban\.com$/i.test(item.contactEmail) ? item.contactEmail : "";
         const contactMarkup = email ? '<p class="contact"><a href="mailto:' + escapeHTML(email) + '">' + escapeHTML(email) + '</a></p>' : "";
+        const permalink = "https://cipherban.github.io/news/" + item.slug + "/";
         const pageTitle = escapeHTML(title);
         const pageSummary = escapeHTML(summary || title);
         const body = paragraphs.map(value => `<p>${escapeHTML(value)}</p>`).join("\n");
@@ -83,6 +84,8 @@ async function main() {
     <link rel="icon" href="../../data/site/media/favicon.svg">
     <title>${pageTitle} | CipherBan</title>
     <meta name="description" content="${pageSummary}">
+    <link rel="canonical" href="${permalink}">
+    <meta property="og:url" content="${permalink}">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="CipherBan">
     <meta property="og:title" content="${pageTitle}">
@@ -90,26 +93,17 @@ async function main() {
     ${imageMeta}
     <meta name="twitter:title" content="${pageTitle}">
     <meta name="twitter:description" content="${pageSummary}">
-    <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; padding: 48px 20px; color: #202124; background: #f5f6f7; font: 16px/1.75 system-ui, sans-serif; }
-        main { max-width: 760px; margin: 0 auto; padding: clamp(22px, 5vw, 48px); background: #fff; border: 1px solid #e1e4e8; border-radius: 12px; }
-        .eyebrow { color: #666; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-        time { color: #666; font-size: 13px; }
-        h1 { margin: 12px 0; font-size: clamp(30px, 5vw, 44px); line-height: 1.15; overflow-wrap: anywhere; }
-        .summary { color: #555; font-size: 18px; }
-        .body { margin-top: 30px; }
-        .contact a, .back { color: inherit; text-underline-offset: 3px; overflow-wrap: anywhere; }
-        .back { display: inline-block; margin-top: 34px; }
-        @media (prefers-color-scheme: dark) {
-            body { color: #e7e9ed; background: #171a1f; }
-            main { background: #20252c; border-color: #424954; }
-            .eyebrow, time, .summary { color: #c0c5cd; }
-        }
-    </style>
+    <link rel="stylesheet" href="../../news-article.css?v=20261223-1">
+    <script>
+        // Social crawlers and non-JavaScript visitors retain the static article.
+        // A browser loads the single shared site shell and article template.
+        const target = new URL("../../", window.location.href);
+        target.searchParams.set("page", "pages/news-item.html?slug=${item.slug}");
+        window.location.replace(target.href);
+    </script>
 </head>
-<body>
-    <main>
+<body class="news-standalone">
+    <main class="news-article" id="news-article">
         <p class="eyebrow">CIPHERBAN · ${type}</p>
         ${dateMarkup}
         <h1>${pageTitle}</h1>

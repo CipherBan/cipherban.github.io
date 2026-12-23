@@ -1,0 +1,30 @@
+/* Shared article presentation for the website shell and non-script fallback. */
+.news-article {
+    width: 100%;
+    max-width: 760px;
+    min-width: 0;
+    margin: 0 auto;
+    color: var(--text-color, #202124);
+    font: 16px/1.75 system-ui, sans-serif;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+}
+.news-article .eyebrow { margin: 0 0 10px; color: var(--muted-color, #666); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.news-article time { color: var(--muted-color, #666); font-size: 13px; }
+.news-article h1 { margin: 12px 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.18; }
+.news-article .summary { margin: 0; color: var(--muted-color, #555); font-size: 18px; }
+.news-article .body { margin-top: 28px; }
+.news-article .body p { margin: 0 0 16px; }
+.news-article a { color: inherit; text-underline-offset: 3px; }
+.news-article .article-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 20px; margin-top: 26px; border-top: 1px solid var(--soft-border, #e1e4e8); padding-top: 16px; }
+.news-article .article-actions button { font: inherit; font-size: 14px; color: inherit; border: 1px solid var(--soft-border, #ddd); background: transparent; border-radius: 6px; padding: 5px 12px; cursor: pointer; }
+.news-article .article-actions button:hover { background: var(--hover-bg, #eee); }
+.news-article .share-status { margin: 8px 0 0; color: var(--muted-color, #666); font-size: 13px; }
+.news-article .share-status:empty { display: none; }
+.news-standalone { margin: 0; padding: 48px 20px; background: #f5f6f7; }
+.news-standalone .news-article { background: #fff; border: 1px solid #e1e4e8; border-radius: 12px; padding: clamp(22px, 5vw, 48px); }
+.news-standalone .news-article .back { display: inline-block; margin-top: 24px; }
+@media (prefers-color-scheme: dark) {
+    .news-standalone { --text-color: #e7e9ed; --muted-color: #c0c5cd; background: #171a1f; color-scheme: dark; }
+    .news-standalone .news-article { background: #20252c; border-color: #424954; }
+}

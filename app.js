@@ -105,6 +105,13 @@ content.addEventListener("click", event => {
     if (target.origin !== window.location.origin) return;
 
     const path = target.pathname;
+    const newsRoot = new URL("news/", document.baseURI).pathname;
+    const newsSlug = path.startsWith(newsRoot) && /^([a-z0-9]+(?:-[a-z0-9]+)*)(?:\/index\.html|\/)?$/.exec(path.slice(newsRoot.length));
+    if (newsSlug && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey && event.button === 0) {
+        event.preventDefault();
+        navigate("pages/news-item.html?slug=" + encodeURIComponent(newsSlug[1]));
+        return;
+    }
     const isArchiveAsset =
         path.includes("/data/archive/") ||
         path.includes("/archive/") && !/\.html?$/i.test(path);
@@ -301,6 +308,7 @@ async function loadSiteSettings() {
 
 function getPageTitle(file) {
     if (!file) return "";
+    if (file.startsWith("pages/news-item.html?")) return "News";
 
     if (pageTitleMap.has(file)) {
         return formatDisplayName(pageTitleMap.get(file));
@@ -352,6 +360,7 @@ function updateActiveNavigation(file) {
         .forEach(element => element.classList.remove("active"));
 
     if (!file) return;
+    if (file.startsWith("pages/news-item.html?")) file = "pages/news.html";
 
     document.querySelectorAll("[data-page]").forEach(element => {
         if (element.dataset.page === file) {
@@ -718,6 +727,7 @@ async function loadPage(file) {
 -------------------------------------------------- */
 
 function displayRoute(file) {
+    document.title = siteSettings.title || siteSettings.siteName;
     updateActiveNavigation(file);
     updateBreadcrumb(file);
 
