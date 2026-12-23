@@ -439,13 +439,18 @@
 
                 addParagraph(milestone, item.description);
 
-                if (value(item.html)) {
+                // Archive records are JSON; the website owns the shared presentation.
+                const record = value(item.record);
+                const route = record && /^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(record)
+                    ? "pages/archive-item.html?item=" + encodeURIComponent(record)
+                    : "";
+                if (route) {
                     const open = element("a", "about-link about-milestone-link", "View archived materials");
-                    open.href = "?page=" + encodeURI(item.html);
+                    open.href = "?page=" + encodeURIComponent(route);
                     open.addEventListener("click", event => {
                         if (window.ArchiveApp && typeof window.ArchiveApp.navigate === "function") {
                             event.preventDefault();
-                            window.ArchiveApp.navigate(item.html);
+                            window.ArchiveApp.navigate(route);
                         }
                     });
                     milestone.appendChild(open);
