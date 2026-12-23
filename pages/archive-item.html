@@ -1,0 +1,182 @@
+<article class="archive-item archive-entry" aria-labelledby="archive-item-title">
+  <header class="archive-item-header">
+    <p class="archive-item-kicker">CipherBan · Archive record</p>
+    <p class="archive-item-meta" id="archive-item-meta"></p>
+    <h1 id="archive-item-title">Loading archive record…</h1>
+    <p id="archive-item-description"></p>
+  </header>
+  <figure class="archive-item-thumbnail" id="archive-item-thumbnail" hidden>
+    <img id="archive-item-image" alt="">
+  </figure>
+  <section class="archive-item-body" id="archive-item-body" aria-label="Archive content"></section>
+  <section class="archive-item-details" id="archive-item-details" hidden></section>
+  <p class="archive-item-status" id="archive-item-status" role="status"></p>
+</article>
+<style>
+.archive-entry{max-width:1050px;margin:0 auto;line-height:1.7}
+.archive-entry .archive-item-header{margin:0 0 24px}
+.archive-entry .archive-item-header h1{margin:6px 0 12px}
+.archive-entry .archive-item-kicker,.archive-entry .archive-item-meta,.archive-entry .archive-item-status{font-size:13px;color:var(--muted-color)}
+.archive-entry .archive-item-thumbnail{margin:22px 0;text-align:center}
+.archive-entry .archive-item-thumbnail img{max-width:100%;max-height:520px;object-fit:contain;border-radius:10px}
+.archive-entry .archive-item-body section{margin:26px 0}
+.archive-entry .archive-item-body h2{font-size:1.3em;margin:26px 0 8px}
+.archive-entry .archive-item-body figure{margin:18px 0}
+.archive-entry .archive-item-body figure img{display:block;max-width:100%;max-height:620px;object-fit:contain;border:1px solid var(--soft-border);border-radius:10px}
+.archive-entry .archive-item-body figcaption{margin-top:8px;color:var(--muted-color);font-size:13px}
+.archive-entry .archive-item-body pre{max-width:100%;max-height:65vh;overflow:auto;padding:16px;border:1px solid var(--soft-border);border-radius:10px;background:var(--surface-bg);white-space:pre;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+.archive-entry .archive-item-body iframe{display:block;width:100%;height:min(82vh,900px);min-height:420px;border:1px solid var(--soft-border);border-radius:10px;background:#fff}
+.archive-entry .archive-item-details{display:flex;flex-wrap:wrap;gap:16px;border-top:1px solid var(--soft-border);margin-top:30px;padding-top:15px}
+.archive-entry .archive-item-details h3{font-size:14px;margin:0 0 8px}
+.archive-entry .archive-tags{display:flex;flex-wrap:wrap;gap:7px}
+.archive-entry .archive-tag{display:inline-block;border:1px solid var(--soft-border);padding:4px 10px;border-radius:20px;font-size:13px}
+@media(max-width:700px){.archive-entry .archive-item-body iframe{min-height:350px;height:70vh}.archive-entry .archive-item-body pre{padding:12px}}
+</style>
+<script>
+(async () => {
+  const article = document.querySelector("#page-content .archive-entry");
+  if (!article) return;
+  const get = selector => article.querySelector(selector);
+  const body = get("#archive-item-body");
+  const status = get("#archive-item-status");
+  // This site uses ?page=... as its router. Query parameters inside
+  // the route are encoded in that outer page parameter.
+  const route = new URLSearchParams(location.search).get("page") || "";
+  const nested = route.includes("?") ? route.slice(route.indexOf("?") + 1) : "";
+  const item = new URLSearchParams(nested).get("item") || "";
+  if (!/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(item)) {
+    get("#archive-item-title").textContent = "Archive record not found";
+    status.textContent = "The requested archive item identifier is invalid.";
+    return;
+  }
+  const stillCurrent = () => article.isConnected &&
+    (new URLSearchParams(location.search).get("page") || "") === route;
+  const safeAsset = raw => {
+    if (typeof raw !== "string" || !/^data\/archive\/[a-zA-Z0-9_./-]+$/.test(raw) ||
+        raw.split("/").includes("..") || raw.split("/").includes(".")) return null;
+    return new URL(raw, document.baseURI).href;
+  };
+  const safeExternal = raw => {
+    try {
+      const url = new URL(raw);
+      return ["https:", "http:"].includes(url.protocol) ? url.href : null;
+    } catch { return null; }
+  };
+  function link(url, label, download = false) {
+    const a = document.createElement("a");
+    a.href = url;
+    a.textContent = label || "Open resource";
+    if (download) a.download = url.split("/").pop();
+    else if (new URL(url).origin !== location.origin) {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
+    return a;
+  }
+  try {
+    const response = await fetch("data/archive/" + item + ".json", {cache:"no-cache"});
+    if (!response.ok) throw new Error("Archive metadata unavailable (" + response.status + ")");
+    const record = await response.json();
+    if (!stillCurrent()) return;
+    get("#archive-item-title").textContent = record.title || item.split("/").pop();
+    get("#archive-item-description").textContent = record.description || "";
+    get("#archive-item-meta").textContent = [record.date || "", record.featured ? "Featured" : ""].filter(Boolean).join(" · ");
+    const thumb = safeAsset(record.thumbnail);
+    if (thumb && !Array.isArray(record.blocks)) {
+      get("#archive-item-image").src = thumb;
+      get("#archive-item-image").alt = record.title || "Archive image";
+      get("#archive-item-thumbnail").hidden = false;
+    }
+    const blocks = Array.isArray(record.blocks) ? record.blocks : [];
+    for (const block of blocks) {
+      if (!stillCurrent() || !block || typeof block !== "object") return;
+      let el = null;
+      if (block.type === "heading") {
+        el = document.createElement("h2");
+        el.textContent = block.text || "";
+      } else if (block.type === "paragraph") {
+        el = document.createElement("p");
+        el.textContent = block.text || "";
+      } else if (block.type === "link") {
+        const url = safeExternal(block.url);
+        if (url) { el = document.createElement("p"); el.append(link(url, block.label)); }
+      } else if (block.type === "download") {
+        const url = safeAsset(block.path);
+        if (url) { el = document.createElement("p"); el.append(link(url, block.label, true)); }
+      } else if (block.type === "image") {
+        const url = safeAsset(block.path);
+        if (url) {
+          el = document.createElement("figure");
+          const a = link(url, "");
+          const img = document.createElement("img");
+          img.src = url;
+          img.alt = block.alt || record.title || "";
+          a.append(img);
+          el.append(a);
+          if (block.caption) {
+            const caption = document.createElement("figcaption");
+            caption.textContent = block.caption;
+            el.append(caption);
+          }
+        }
+      } else if (block.type === "source") {
+        const url = safeAsset(block.path);
+        if (url) {
+          el = document.createElement("section");
+          const pre = document.createElement("pre");
+          const code = document.createElement("code");
+          code.textContent = "Loading source…";
+          pre.append(code);
+          el.append(pre);
+          // Text only: never render or execute archived source code.
+          fetch(url).then(r => {
+            if (!r.ok) throw new Error("Source unavailable");
+            return r.text();
+          }).then(text => {
+            if (stillCurrent()) code.textContent = text;
+          }).catch(() => {
+            if (stillCurrent()) code.textContent = "Source preview unavailable. Use the download link.";
+          });
+        }
+      } else if (block.type === "embed") {
+        const url = safeExternal(block.url);
+        if (url && url === "https://konstantinekadaria.github.io/key-tools/") {
+          el = document.createElement("section");
+          const iframe = document.createElement("iframe");
+          iframe.title = block.title || "Embedded Key Tools";
+          iframe.src = url;
+          iframe.loading = "lazy";
+          iframe.referrerPolicy = "strict-origin-when-cross-origin";
+          iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups");
+          iframe.setAttribute("allow", "clipboard-read; clipboard-write");
+          el.append(iframe);
+        }
+      }
+      if (el) body.append(el);
+    }
+    const details = get("#archive-item-details");
+    for (const key of ["tags", "keywords"]) {
+      if (!Array.isArray(record[key]) || !record[key].length) continue;
+      const section = document.createElement("section");
+      const title = document.createElement("h3");
+      title.textContent = key === "tags" ? "Tags" : "Keywords";
+      const values = document.createElement("div");
+      values.className = "archive-tags";
+      for (const value of record[key]) {
+        const span = document.createElement("span");
+        span.className = "archive-tag";
+        span.textContent = String(value);
+        values.append(span);
+      }
+      section.append(title,values);
+      details.append(section);
+      details.hidden = false;
+    }
+    status.textContent = "";
+  } catch (error) {
+    if (!stillCurrent()) return;
+    get("#archive-item-title").textContent = "Unable to load archive record";
+    status.textContent = error.message;
+  }
+})();
+</script>
