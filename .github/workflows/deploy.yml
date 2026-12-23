@@ -51,9 +51,9 @@ jobs:
 
           cp -a storage/data/. storage-data/
 
-          
-          mkdir -p data
-          cp -a storage/data/. data/
+          mkdir -p data/archive data/site
+          cp -a storage/data/archive/. data/archive/
+          cp -a storage/data/site/. data/site/
 
           rm -rf storage
 
