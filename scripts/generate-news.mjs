@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { readSiteSettings, absoluteSiteAsset } from "./site-settings.mjs";
 
 const dataPath = path.resolve("data/site/json/news.json");
 const outputRoot = path.resolve("news");
@@ -17,17 +18,11 @@ function safeSlug(value) {
         /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value);
 }
 
-function safeImage(value) {
-    if (typeof value !== "string") return "";
-    try {
-        const url = new URL(value);
-        return url.protocol === "https:" ? url.href : "";
-    } catch {
-        return "";
-    }
-}
-
 async function main() {
+    const settings = await readSiteSettings();
+    const favicon = absoluteSiteAsset(settings.favicon, settings.siteUrl);
+    const defaultImage = absoluteSiteAsset(settings.socialImage, settings.siteUrl);
+    const urls = [{ url: settings.siteUrl }];
     let data;
     try {
         data = JSON.parse(await readFile(dataPath, "utf8"));
@@ -61,11 +56,12 @@ async function main() {
         const paragraphs = Array.isArray(item.body)
             ? item.body.filter(value => typeof value === "string" && value.trim())
             : [];
-        const image = safeImage(item.image);
+        const image = absoluteSiteAsset(item.image, settings.siteUrl) || defaultImage;
         const type = item.type === "announcement" ? "Announcement" : "News";
         const email = typeof item.contactEmail === "string" && /^[a-zA-Z0-9._+-]+@cipherban\.com$/i.test(item.contactEmail) ? item.contactEmail : "";
         const contactMarkup = email ? '<p class="contact"><a href="mailto:' + escapeHTML(email) + '">' + escapeHTML(email) + '</a></p>' : "";
-        const permalink = "https://cipherban.github.io/news/" + item.slug + "/";
+        const permalink = new URL("news/" + item.slug + "/", settings.siteUrl).href;
+        urls.push({ url: permalink });
         const pageTitle = escapeHTML(title);
         const pageSummary = escapeHTML(summary || title);
         const body = paragraphs.map(value => `<p>${escapeHTML(value)}</p>`).join("\n");
@@ -81,11 +77,11 @@ async function main() {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" href="../../data/site/media/favicon.svg">
+    ${favicon ? `<link rel="icon" href="${escapeHTML(favicon)}">` : ""}
     <title>${pageTitle} | CipherBan</title>
     <meta name="description" content="${pageSummary}">
-    <link rel="canonical" href="${permalink}">
-    <meta property="og:url" content="${permalink}">
+    <link rel="canonical" href="${escapeHTML(permalink)}">
+    <meta property="og:url" content="${escapeHTML(permalink)}">
     <meta property="og:type" content="article">
     <meta property="og:site_name" content="CipherBan">
     <meta property="og:title" content="${pageTitle}">
@@ -121,7 +117,13 @@ async function main() {
         generated++;
     }
 
-    console.log(`Generated ${generated} static news article(s).`);
+    const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        urls.map(({ url }) => '  <url><loc>' + escapeHTML(url) + '</loc></url>').join("\n") +
+        '\n</urlset>\n';
+    await writeFile("sitemap.xml", sitemap);
+    await writeFile("robots.txt", "User-agent: *\nAllow: /\nSitemap: " + new URL("sitemap.xml", settings.siteUrl).href + "\n");
+    console.log(`Generated ${generated} static news article(s), sitemap.xml and robots.txt.`);
 }
 
 main().catch(error => {

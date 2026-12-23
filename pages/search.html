@@ -418,13 +418,16 @@
         ].join(" ");
     }
 
+    function recordYear(item) {
+        return String(item.year || (item.date || "").slice(0, 4));
+    }
+
     function populateYears() {
         const years = [
             ...new Set(
                 archiveItems
-                    .map(item => item.date)
-                    .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date))
-                    .map(date => date.slice(0, 4))
+                    .map(recordYear)
+                    .filter(year => /^\d{4}$/.test(year))
             )
         ].sort((a, b) => b.localeCompare(a));
 
@@ -546,7 +549,7 @@
 
         const date = document.createElement("div");
         date.className = "search-result-date";
-        date.textContent = item.date || "Date not specified";
+        date.textContent = item.date || recordYear(item) || "Date not specified";
 
         const title = document.createElement("button");
         title.type = "button";
@@ -588,7 +591,7 @@
                 !query || normalize(getSearchableText(item)).includes(query);
 
             const matchesYear =
-                !selectedYear || (item.date || "").startsWith(selectedYear);
+                !selectedYear || recordYear(item) === selectedYear;
 
             const matchesLetter =
                 !selectedLetter ||
@@ -598,12 +601,12 @@
         });
 
         filtered.sort((a, b) => {
-            if (sort === "newest") {
-                return (b.date || "").localeCompare(a.date || "");
-            }
-
-            if (sort === "oldest") {
-                return (a.date || "").localeCompare(b.date || "");
+            if (sort === "newest" || sort === "oldest") {
+                const aDate = a.date || recordYear(a);
+                const bDate = b.date || recordYear(b);
+                if (!aDate || !bDate) return Number(!aDate) - Number(!bDate);
+                const byDate = aDate.localeCompare(bDate);
+                if (byDate) return sort === "newest" ? -byDate : byDate;
             }
 
             return (a.title || "").localeCompare(

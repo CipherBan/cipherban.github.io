@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 
-const settingsPath = "data/site/json/site.json";
+import { readSiteSettings, absoluteSiteAsset } from "./site-settings.mjs";
 const htmlPath = "index.html";
 
 const defaults = {
@@ -89,19 +89,7 @@ function updateFavicon(html, favicon) {
 }
 
 async function main() {
-    let settings = {};
-
-    try {
-        const content = await readFile(settingsPath, "utf8");
-        settings = JSON.parse(content);
-    } catch (error) {
-        if (error.code === "ENOENT") {
-            console.warn("site.json not found. Using default settings.");
-        } else {
-            throw error;
-        }
-    }
-
+    const settings = await readSiteSettings();
     const siteName = clean(settings.siteName, defaults.siteName);
     const title = clean(settings.title, siteName);
     const description = clean(
@@ -119,9 +107,7 @@ async function main() {
         : defaults.language;
 
     const favicon = clean(settings.favicon);
-    const socialImage = /^https:\/\//i.test(clean(settings.socialImage))
-        ? clean(settings.socialImage)
-        : "";
+    const socialImage = absoluteSiteAsset(settings.socialImage, settings.siteUrl);
 
     let html = await readFile(htmlPath, "utf8");
 
@@ -152,6 +138,9 @@ async function main() {
     html = updateMeta(html, "property", "og:title", title);
     html = updateMeta(html, "property", "og:description", description);
     html = updateMeta(html, "property", "og:image", socialImage);
+    html = updateMeta(html, "property", "og:url", settings.siteUrl);
+    html = html.replace(/<link\b(?=[^>]*\bid=["\u0027]site-canonical["\u0027])[^>]*>/i,
+        () => `<link id="site-canonical" rel="canonical" href="${escapeHTML(settings.siteUrl)}">`);
 
     html = updateMeta(
         html,

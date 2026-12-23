@@ -22,6 +22,7 @@
     }
 
     function safeUrl(value) {
+        if (typeof value !== "string" || !value.trim()) return "";
         try {
             const url = new URL(value, window.location.href);
             return ["http:", "https:"].includes(url.protocol)
@@ -220,8 +221,8 @@
                 ${externalLink("CipherBan on LinkedIn", "https://www.linkedin.com/company/cipherban?trk=public_profile_topcard-current-company")}
                 ${externalLink("CipherBan on GitHub", "https://github.com/CipherBan")}
                 <h3>Archive repositories</h3>
-                ${externalLink("Website repository", "https://github.com/konstantinekadaria/my-archive")}
-                ${externalLink("Storage repository", "https://github.com/konstantinekadaria/my-storage")}
+                ${externalLink("Website repository", "https://github.com/CipherBan/cipherban.github.io")}
+                ${externalLink("Storage repository", "https://github.com/CipherBan/storage")}
             </section>
         `;
     }

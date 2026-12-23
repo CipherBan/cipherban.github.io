@@ -83,7 +83,7 @@
     if (!stillCurrent()) return;
     get("#archive-item-title").textContent = record.title || item.split("/").pop();
     get("#archive-item-description").textContent = record.description || "";
-    get("#archive-item-meta").textContent = [record.date || "", record.featured ? "Featured" : ""].filter(Boolean).join(" · ");
+    get("#archive-item-meta").textContent = [record.date || record.year || "", record.featured ? "Featured" : ""].filter(Boolean).join(" · ");
     const thumb = safeAsset(record.thumbnail);
     if (thumb && (item === "item-1" || !Array.isArray(record.blocks))) {
       get("#archive-item-image-link").href = thumb;

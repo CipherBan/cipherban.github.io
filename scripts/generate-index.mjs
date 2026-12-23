@@ -42,9 +42,11 @@ async function scan(directory, relative = "") {
             const route = "pages/archive-item.html?item=" + encodeURIComponent(identifier);
             const date = text(metadata.date);
             const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date));
+            const recordedYear = String(metadata.year ?? "");
+            const year = validDate ? date.slice(0, 4) : /^\d{4}$/.test(recordedYear) ? recordedYear : "";
             const folder = path.posix.dirname(identifier);
             searchItems.push({
-                title, date: validDate ? date : "", description: text(metadata.description),
+                title, date: validDate ? date : "", year, description: text(metadata.description),
                 tags: stringArray(metadata.tags), keywords: stringArray(metadata.keywords),
                 searchText: text(metadata.searchText), featured: metadata.featured === true,
                 thumbnail: text(metadata.thumbnail),
