@@ -1,6 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 
-const settingsPath = "data/site.json";
+const settingsPath = "data/site/json/site.json";
 const htmlPath = "index.html";
 
 const defaults = {
