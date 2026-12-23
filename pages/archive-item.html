@@ -18,6 +18,7 @@
 .archive-entry .archive-item-header h1{margin:6px 0 12px}
 .archive-entry .archive-item-kicker,.archive-entry .archive-item-meta,.archive-entry .archive-item-status{font-size:13px;color:var(--muted-color)}
 .archive-entry .archive-item-thumbnail{margin:22px 0;text-align:center}
+.archive-entry .archive-item-thumbnail img{display:block;margin:0 auto;max-width:100%;max-height:360px;object-fit:contain;border-radius:10px}
 .archive-entry .archive-item-thumbnail img{max-width:100%;max-height:520px;object-fit:contain;border-radius:10px}
 .archive-entry .archive-item-body section{margin:26px 0}
 .archive-entry .archive-item-body h2{font-size:1.3em;margin:26px 0 8px}
@@ -82,7 +83,7 @@
     get("#archive-item-description").textContent = record.description || "";
     get("#archive-item-meta").textContent = [record.date || "", record.featured ? "Featured" : ""].filter(Boolean).join(" · ");
     const thumb = safeAsset(record.thumbnail);
-    if (thumb && !Array.isArray(record.blocks)) {
+    if (thumb && (item === "item-1" || !Array.isArray(record.blocks))) {
       get("#archive-item-image").src = thumb;
       get("#archive-item-image").alt = record.title || "Archive image";
       get("#archive-item-thumbnail").hidden = false;
@@ -147,9 +148,15 @@
           iframe.src = url;
           iframe.loading = "lazy";
           iframe.referrerPolicy = "strict-origin-when-cross-origin";
-          iframe.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-modals allow-downloads allow-popups");
+          // Keep the cross-origin tool isolated; do not grant allow-same-origin.
+          iframe.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-downloads allow-popups");
           iframe.setAttribute("allow", "clipboard-read; clipboard-write");
-          el.append(iframe);
+          const fallback = document.createElement("p");
+          fallback.className = "archive-embed-fallback";
+          fallback.textContent = "If the embedded tool does not load, open Key Tools directly: ";
+          const direct = link(url, "Open Key Tools");
+          fallback.append(direct);
+          el.append(iframe, fallback);
         }
       }
       if (el) body.append(el);
