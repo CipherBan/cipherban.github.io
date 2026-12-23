@@ -280,7 +280,7 @@
         const items = Array.isArray(search.items)
             ? search.items.filter(item =>
                 item && typeof item.file === "string" &&
-                item.file.startsWith("archive/")
+                (item.file.startsWith("pages/archive-item.html?item=") || item.file.startsWith("archive/"))
             )
             : [];
 
@@ -536,7 +536,7 @@ root.querySelectorAll(".home-card-visual img").forEach(img => {
         if (action === "explore") {
             getJson("data/archive-search.json").then(data => {
                 const first = data.items?.find(item =>
-                    item.file?.startsWith("archive/")
+                    (item.file?.startsWith("pages/archive-item.html?item=") || item.file?.startsWith("archive/"))
                 );
                 if (first) window.ArchiveApp.navigate(first.file);
             });
