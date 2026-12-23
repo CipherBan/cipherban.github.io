@@ -407,7 +407,7 @@
         let milestones = [];
 
         try {
-            const response = await fetch("data/archive/folder/items.json", {
+            const response = await fetch("data/archive/json/items.json", {
                 cache: "no-cache"
             });
             if (response.ok) {
@@ -665,7 +665,7 @@
 
     async function initialize() {
         try {
-            const response = await fetch("data/about.json", {
+            const response = await fetch("data/site/json/about.json", {
                 cache: "no-cache"
             });
 
