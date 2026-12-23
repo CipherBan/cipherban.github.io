@@ -16,7 +16,8 @@
 .news-list-meta .news-type { font-weight:600; color:var(--text-color); }
 .news-list-item h2 { margin:7px 0; font-size:19px; line-height:1.35; }
 .news-list-item p { margin:0 0 12px; color:var(--muted-color); line-height:1.65; }
-.news-list-item button { margin:0; }
+.news-list-item a { color:var(--text-color); text-underline-offset:3px; }
+.news-list-item a:hover { text-decoration-thickness:2px; }
 .news-muted { color:var(--muted-color); }
 </style>
 <script>
@@ -31,7 +32,7 @@
         if (!response.ok) throw new Error("News data is unavailable.");
         const data = await response.json();
         const items = (Array.isArray(data.items) ? data.items : [])
-            .filter(item => item && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug || "") && item.title)
+            .filter(item => item && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug || "") && typeof item.title === "string" && item.title.trim())
             .sort((a,b) => String(b.date || "").localeCompare(String(a.date || "")));
         if (!items.length) {
             root.innerHTML = '<p class="news-muted">No news has been published yet. Check back for project updates.</p>';
@@ -45,7 +46,7 @@
                 (date ? '<span aria-hidden="true">·</span><time datetime="' + esc(date) + '">' + esc(date) + '</time>' : '') + '</div>' +
                 '<h2>' + esc(item.title) + '</h2>' +
                 (item.summary ? '<p>' + esc(item.summary) + '</p>' : '') +
-                '<a href="news/' + encodeURIComponent(item.slug) + '/">Read more</a>' +
+                '<a href="news/' + encodeURIComponent(item.slug) + '/" aria-label="Read more: ' + esc(item.title) + '">Read more</a>' +
             '</article>';
         }).join("");
     } catch (error) {
