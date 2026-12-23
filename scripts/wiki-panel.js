@@ -90,31 +90,6 @@
         updateControls();
     });
 
-    content.addEventListener("click", event => {
-        const button = event.target.closest("[data-wiki-route]");
-        if (!button || !window.ArchiveApp) return;
-
-        const route = button.dataset.wikiRoute;
-
-        if (route === "home") {
-            window.ArchiveApp.home();
-        } else {
-            window.ArchiveApp.navigate(route);
-        }
-
-        if (mobileQuery.matches) closePanel();
-    });
-
-    function routeLink(label, route) {
-        return `
-            <button class="wiki-link"
-                    type="button"
-                    data-wiki-route="${escapeHTML(route)}">
-                ${escapeHTML(label)}
-            </button>
-        `;
-    }
-
     function externalLink(label, url) {
         const safe = safeUrl(url);
         if (!safe) return "";
@@ -129,7 +104,7 @@
         `;
     }
 
-    function render(aboutData, contactData, searchData) {
+    function render(aboutData, contactData, searchData, wikiData) {
         const about = aboutData.about || {};
         const archive = about.archive || {};
         const owner = about.owner || {};
@@ -144,22 +119,29 @@
         const ownerRole = owner.role || contactOwner.role || "";
         const ownerPhoto = safeUrl(owner.photo || contactOwner.photo || "");
         const archiveImage = safeUrl(archive.image || "");
-        const archivePublicName = "CipherBan Info";
+        const projectName = wikiData.projectName || "CipherBan";
+        const status = wikiData.status || "";
+        const linkList = links => Array.isArray(links)
+            ? links.filter(link => link && typeof link.label === "string")
+                .map(link => externalLink(link.label, link.url)).join("")
+            : "";
+        const projectLinks = linkList(wikiData.projectLinks);
+        const repositories = linkList(wikiData.repositories);
 
         const total = Number.isFinite(searchData.total)
             ? searchData.total
-            : archiveItems.length;
+            : Array.isArray(searchData.items) ? archiveItems.length : null;
 
         content.innerHTML = `
             <section class="wiki-block">
                 <div class="wiki-identity">
                     ${archiveImage
                         ? `<img src="${escapeHTML(archiveImage)}"
-                                alt="${escapeHTML(archivePublicName)}">`
+                                alt="${escapeHTML(projectName)}">`
                         : ""}
                     <div>
-                        <strong>${escapeHTML(archivePublicName)}</strong>
-                        <p>CipherBan project archive</p>
+                        <strong>${escapeHTML(projectName)}</strong>
+                        <p>Official project information</p>
                     </div>
                 </div>
                 ${archive.subtitle
@@ -168,28 +150,28 @@
             </section>
 
             <section class="wiki-block">
-                <h3>Archive facts</h3>
+                <h3>Project overview</h3>
                 ${archive.established ? `
                     <div class="wiki-stat">
-                        <span>Project year</span>
+                        <span>Established</span>
                         <strong>${escapeHTML(archive.established)}</strong>
                     </div>
                 ` : ""}
-                ${archive.status ? `
+                ${status ? `
                     <div class="wiki-stat">
-                        <span>Project status</span>
-                        <strong>${escapeHTML(archive.status)}</strong>
+                        <span>Status</span>
+                        <strong>${escapeHTML(status)}</strong>
                     </div>
                 ` : ""}
-                <div class="wiki-stat">
-                    <span>Archive items</span>
+                ${total !== null ? `<div class="wiki-stat">
+                    <span>Archive records</span>
                     <strong>${total.toLocaleString()}</strong>
-                </div>
+                </div>` : ""}
             </section>
 
             ${ownerName ? `
                 <section class="wiki-block">
-                    <h3>Owner</h3>
+                    <h3>Founder</h3>
                     <div class="wiki-identity">
                         ${ownerPhoto
                             ? `<img src="${escapeHTML(ownerPhoto)}"
@@ -203,40 +185,36 @@
                     ${owner.location
                         ? `<p>${escapeHTML(owner.location)}</p>`
                         : ""}
-                    ${externalLink("Owner website", owner.website)}
                 </section>
             ` : ""}
 
-            <section class="wiki-block">
-                <h3>Explore</h3>
-                ${routeLink("Home", "home")}
-                ${routeLink("Search collection", "pages/search.html")}
-                ${routeLink("About this archive", "pages/about.html")}
-                ${routeLink("Contact information", "pages/contacts.html")}
-            </section>
+            ${projectLinks ? `
+                <section class="wiki-block">
+                    <h3>Project links</h3>
+                    ${projectLinks}
+                </section>
+            ` : ""}
 
-            <section class="wiki-block">
-                <h3>Project links</h3>
-                ${externalLink("CipherBan website", "https://cipherban.pages.dev/")}
-                ${externalLink("CipherBan on LinkedIn", "https://www.linkedin.com/company/cipherban?trk=public_profile_topcard-current-company")}
-                ${externalLink("CipherBan on GitHub", "https://github.com/CipherBan")}
-                <h3>Archive repositories</h3>
-                ${externalLink("Website repository", "https://github.com/CipherBan/cipherban.github.io")}
-                ${externalLink("Storage repository", "https://github.com/CipherBan/storage")}
-            </section>
+            ${repositories ? `
+                <section class="wiki-block">
+                    <h3>Repositories</h3>
+                    ${repositories}
+                </section>
+            ` : ""}
         `;
     }
 
     async function initialize() {
-        const [about, contacts, search] = await Promise.all([
+        const [about, contacts, search, wiki] = await Promise.all([
             getJson("data/site/json/about.json"),
             getJson("data/site/json/contacts.json"),
-            getJson("data/archive-search.json")
+            getJson("data/archive-search.json"),
+            getJson("data/site/json/wiki.json")
         ]);
 
         if (!panel.isConnected) return;
 
-        render(about, contacts, search);
+        render(about, contacts, search, wiki);
     }
 
     updateControls();
