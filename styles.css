@@ -370,6 +370,7 @@ body {
     height: fit-content;
     margin: 0 auto;
     padding: clamp(18px, 2.5vw, 30px);
+    cursor: default;
 
     overflow-x: hidden;
     overflow-y: visible;
