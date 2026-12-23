@@ -3,7 +3,7 @@ import path from "node:path";
 
 // Archive records and media are stored in CipherBan/storage/data/archive.
 // No presentation HTML is required in the storage repository.
-const metadataRoot = path.resolve("storage-data/archive");
+const metadataRoot = path.resolve("storage-data/archive/json");
 const indexOutput = path.resolve("data/archive-index.json");
 const searchOutput = path.resolve("data/archive-search.json");
 const ignoredFiles = new Set([".DS_Store", "Thumbs.db", "desktop.ini", ".gitkeep", "README.md", "items.json"]);
