@@ -310,16 +310,20 @@
     }
 
     function safeUrl(input) {
-        const url = value(input);
+        const raw = value(input);
+        if (!raw || raw.startsWith("//") || /[\\\\]/.test(raw)) return "";
 
         try {
-            const parsed = new URL(url);
-            if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-                return parsed.href;
-            }
-        } catch (_) {}
-
-        return "";
+            const parsed = new URL(raw, document.baseURI);
+            if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
+            // Local site assets may be relative paths; external HTTPS links remain supported.
+            if (!/^[a-z][a-z0-9+.-]*:/i.test(raw) && parsed.origin !== window.location.origin) return "";
+            if (parsed.origin === window.location.origin &&
+                parsed.pathname.split("/").some(part => part === "." || part === "..")) return "";
+            return parsed.href;
+        } catch (_) {
+            return "";
+        }
     }
 
     function link(label, url, className) {
