@@ -680,7 +680,7 @@
     try {
         const [indexResponse, pageResponse] = await Promise.all([
             fetch(new URL("data/archive-search.json", document.baseURI)),
-            fetch(new URL("data/search.json", document.baseURI))
+            fetch(new URL("data/site/json/search.json", document.baseURI))
         ]);
 
         if (!indexResponse.ok) {
