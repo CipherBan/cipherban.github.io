@@ -16,11 +16,14 @@
 <style>
 .archive-entry{max-width:1050px;margin:0 auto;line-height:1.7}
 .archive-entry .archive-item-header{margin:0 0 24px}
-.archive-entry .archive-item-header h1{margin:6px 0 12px}
+.archive-entry .archive-item-header h1{margin:6px 0 12px;line-height:1.25;overflow-wrap:anywhere}
+.archive-entry a{color:inherit;text-underline-offset:3px}
+.archive-entry a:hover{color:var(--muted-color)}
 .archive-entry .archive-item-kicker,.archive-entry .archive-item-meta,.archive-entry .archive-item-status{font-size:13px;color:var(--muted-color)}
 .archive-entry .archive-item-thumbnail{margin:22px 0;text-align:center}
 .archive-entry .archive-item-thumbnail img{display:block;margin:0 auto;max-width:100%;max-height:360px;object-fit:contain;border-radius:10px}
-.archive-entry .archive-item-thumbnail img{max-width:100%;max-height:520px;object-fit:contain;border-radius:10px}
+.archive-entry .archive-item-thumbnail[data-presentation="logo"] #archive-item-image-link{display:flex;align-items:center;justify-content:center;padding:18px;background:#f2f3f3;border:1px solid #d5d8da;border-radius:10px;box-sizing:border-box}
+.archive-entry .archive-item-thumbnail[data-presentation="logo"] img{max-height:300px;border-radius:0}
 .archive-entry .archive-item-thumbnail figcaption{margin-top:8px;font-size:13px}
 .archive-entry .archive-item-body section{margin:26px 0}
 .archive-entry .archive-item-body h2{font-size:1.3em;margin:26px 0 8px}
@@ -36,6 +39,14 @@
 @media(max-width:520px){.archive-entry .archive-gallery{grid-template-columns:1fr}.archive-entry .archive-item-body .archive-image--logo a.archive-image-preview{padding:16px}}
 .archive-entry .archive-item-body figcaption{margin-top:8px;color:var(--muted-color);font-size:13px}
 .archive-entry .archive-item-body pre{max-width:100%;max-height:65vh;overflow:auto;padding:16px;border:1px solid var(--soft-border);border-radius:10px;background:var(--surface-bg);white-space:pre;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+.archive-entry .archive-source{border:1px solid var(--soft-border);border-radius:10px;overflow:hidden;margin:18px 0}
+.archive-entry .archive-source-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;border-bottom:1px solid var(--soft-border);background:var(--hover-bg)}
+.archive-entry .archive-source-filename{font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;min-width:0}
+.archive-entry .archive-source-toolbar button{font:inherit;font-size:12px;color:var(--text-color);border:1px solid var(--soft-border);border-radius:5px;background:var(--surface-bg);padding:5px 10px;cursor:pointer}
+.archive-entry .archive-source-toolbar button:disabled{opacity:.45;cursor:default}
+.archive-entry .archive-source pre{margin:0;border:0;border-radius:0}
+.archive-entry .archive-source pre:focus-visible{outline:2px solid var(--muted-color);outline-offset:-2px}
+.archive-entry .archive-source-feedback{font-size:12px;color:var(--muted-color)}
 .archive-entry .archive-item-body iframe{display:block;width:100%;height:min(82vh,900px);min-height:420px;border:1px solid var(--soft-border);border-radius:10px;background:#fff}
 .archive-entry .archive-item-details{display:flex;flex-wrap:wrap;gap:16px;border-top:1px solid var(--soft-border);margin-top:30px;padding-top:15px}
 .archive-entry .archive-item-details h3{font-size:14px;margin:0 0 8px}
@@ -116,7 +127,8 @@
     get("#archive-item-description").textContent = record.description || "";
     get("#archive-item-meta").textContent = [record.period || record.date || record.year || "", record.featured ? "Featured" : ""].filter(Boolean).join(" · ");
     const thumb = safeAsset(record.thumbnail);
-    if (thumb && (item === "item-1" || !Array.isArray(record.blocks))) {
+    if (thumb && (record.showThumbnail === true || !Array.isArray(record.blocks))) {
+      get("#archive-item-thumbnail").dataset.presentation = record.thumbnailPresentation === "logo" ? "logo" : "default";
       get("#archive-item-image-link").href = thumb;
       get("#archive-item-image-view").href = thumb;
       get("#archive-item-image").src = thumb;
@@ -154,17 +166,44 @@
         const url = safeAsset(block.path);
         if (url) {
           el = document.createElement("section");
+          el.className = "archive-source";
+          const toolbar = document.createElement("div");
+          toolbar.className = "archive-source-toolbar";
+          const filename = document.createElement("span");
+          filename.className = "archive-source-filename";
+          filename.textContent = block.path.split("/").pop();
+          const copy = document.createElement("button");
+          copy.type = "button";
+          copy.textContent = "Copy source";
+          copy.disabled = true;
+          const feedback = document.createElement("span");
+          feedback.className = "archive-source-feedback";
+          feedback.setAttribute("role", "status");
           const pre = document.createElement("pre");
+          pre.tabIndex = 0;
+          pre.setAttribute("aria-label", block.label || "Archived source code");
           const code = document.createElement("code");
           code.textContent = "Loading source…";
+          copy.addEventListener("click", async () => {
+            try {
+              await navigator.clipboard.writeText(code.textContent);
+              feedback.textContent = "Copied";
+            } catch {
+              feedback.textContent = "Copy unavailable. Select the code or download the source.";
+            }
+          });
+          toolbar.append(filename, copy, feedback);
           pre.append(code);
-          el.append(pre);
+          el.append(toolbar, pre);
           // Text only: never render or execute archived source code.
           fetch(url).then(r => {
             if (!r.ok) throw new Error("Source unavailable");
             return r.text();
           }).then(text => {
-            if (stillCurrent()) code.textContent = text;
+            if (stillCurrent()) {
+              code.textContent = text;
+              copy.disabled = false;
+            }
           }).catch(() => {
             if (stillCurrent()) code.textContent = "Source preview unavailable. Use the download link.";
           });
