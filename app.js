@@ -3,37 +3,26 @@ const navigation = document.getElementById("navigation");
 const headerNavigation = document.getElementById("header-navigation");
 const content = document.getElementById("page-content");
 
-/* Desktop grab-to-scroll: only begin on non-interactive, empty page space. */
-function enableGrabScroll(scroller) {
-    if (!scroller) return;
+/* Desktop grab-to-scroll: only begin on the shared shell or page container itself. */
+function enableGrabScroll(scroller, pageContainer) {
+    if (!scroller || !pageContainer) return;
 
-    const protectedElements = [
-        "a", "button", "input", "textarea", "select", "option", "label",
-        "summary", "iframe", "object", "embed", "img", "video", "audio",
-        "canvas", "svg", "pre", "code", "[contenteditable]", "[draggable=true]",
-        "[tabindex]", "[role]", "[onclick]", "[data-no-grab-scroll]"
-    ].join(",");
     let drag = null;
     let suppressClick = false;
 
     function canGrab(event) {
         const target = event.target;
-        if (event.pointerType !== "mouse" || !(target instanceof Element) ||
-            !scroller.contains(target) || target.closest(protectedElements) ||
+        if (event.pointerType !== "mouse" ||
+            (target !== scroller && target !== pageContainer) ||
             scroller.scrollHeight <= scroller.clientHeight ||
             event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) {
             return false;
         }
 
-        // Keep the native scrollbar and any nested scrolling area usable.
+        // Keep the native scrollbar usable.
         const rect = scroller.getBoundingClientRect();
         if (event.clientX < rect.left + scroller.clientLeft ||
             event.clientX >= rect.left + scroller.clientLeft + scroller.clientWidth) return false;
-        for (let node = target; node && node !== scroller; node = node.parentElement) {
-            const style = getComputedStyle(node);
-            if ((/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight) ||
-                (/(auto|scroll)/.test(style.overflowX) && node.scrollWidth > node.clientWidth)) return false;
-        }
 
         // Preserve ordinary click-and-drag text selection when starting on text.
         for (const node of target.childNodes) {
@@ -109,7 +98,7 @@ function enableGrabScroll(scroller) {
     }, true);
 }
 
-enableGrabScroll(content.closest(".content"));
+enableGrabScroll(content.closest(".content"), content);
 
 
 const mediaModal = document.getElementById("archive-media-modal");
