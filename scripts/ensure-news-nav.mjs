@@ -23,6 +23,6 @@ async function main() {
 }
 
 main().catch(error => {
-    console.error("Unable to configure announcements navigation:", error);
+    console.error("Unable to configure news navigation:", error);
     process.exit(1);
 });

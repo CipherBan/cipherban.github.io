@@ -69,7 +69,9 @@ A short quarterly progress summary can be useful if there are several meaningful
 
 ## Data format
 
-News entries live in `data/announcements.json` under `items`. The existing field `slug` is a unique, lowercase, hyphen-separated permanent identifier; `title`, `date`, `summary`, `body` and optional HTTPS `image` are supported.
+News and announcements live in `CipherBan/storage/data/site/json/news.json` under `items`. The existing field `slug` is a unique, lowercase, hyphen-separated permanent identifier; `title`, `date`, `summary`, `body` and optional HTTPS `image` are supported.
+
+Set `type` to `news` for project developments or `announcement` for invitations and notices. Both appear in the same News section. An optional `contactEmail` can provide a clickable project email address.
 
 A `category` field may be used with one of: `Project update`, `Development`, `Design`, `Event`, `Opportunity`, or `Notice`. Keep the category factual and consistent.
 

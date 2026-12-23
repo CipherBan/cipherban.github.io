@@ -176,11 +176,12 @@
 #archive-home .home-information-actions button { margin: 0; min-height: 40px; }
 #archive-home .home-news-list { display: grid; gap: 12px; }
 #archive-home .home-news-item { border-top: 1px solid var(--soft-border); padding: 15px 0 2px; min-width: 0; }
-#archive-home .home-announcement h3 { margin: 0 0 5px; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
-#archive-home .home-announcement time { color: var(--muted-color); font-size: 12px; }
-#archive-home .home-announcement p { margin: 8px 0; }
-#archive-home .home-announcement a { display: inline-block; margin-top: 4px; color: var(--text-color); text-underline-offset: 3px; }
-#archive-home .home-announcement a { color: var(--text-color); text-underline-offset: 3px; }
+#archive-home .home-news-item h3 { margin: 0 0 5px; font-size: 16px; line-height: 1.4; overflow-wrap: anywhere; }
+#archive-home .home-news-meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px; color:var(--muted-color); font-size:12px; }
+#archive-home .home-news-meta .news-type { font-weight:600; color:var(--text-color); }
+#archive-home .home-news-item p { margin: 8px 0; }
+#archive-home .home-news-item a { display: inline-block; margin-top: 4px; color: var(--text-color); text-underline-offset: 3px; }
+#archive-home .home-news-item a { color: var(--text-color); text-underline-offset: 3px; }
 
 #archive-home .home-card h3 { margin: 4px 0 0; overflow-wrap: anywhere; line-height: 1.35; }
 #archive-home .home-card p { margin: 0 0 8px; flex: 1; }
@@ -248,12 +249,12 @@
     };
 
     async function render() {
-        const [index, search, aboutData, contactData, announcementData] = await Promise.all([
+        const [index, search, aboutData, contactData, newsData] = await Promise.all([
             getJson("data/site/json/index.json"),
             getJson("data/archive-search.json"),
             getJson("data/site/json/about.json"),
             getJson("data/site/json/contacts.json"),
-            getJson("data/announcements.json")
+            getJson("data/site/json/news.json")
         ]);
 
         if (!root.isConnected) return;
@@ -261,21 +262,11 @@
         const home = index.home || {};
         const archive = aboutData.about?.archive || {};
         const contact = contactData.contact || {};
-        const announcements = (Array.isArray(announcementData.items) ? announcementData.items : [])
-            .filter(item => item && typeof item.title === "string" && item.title.trim())
+        const news = (Array.isArray(newsData.items) ? newsData.items : [])
+            .filter(item => item && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug || "") && typeof item.title === "string" && item.title.trim())
             .slice()
             .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
             .slice(0, 4);
-
-        // Official posts may link only to website-owned announcement pages.
-        // Archive HTML is not an acceptable announcement destination.
-        const announcementPath = value => {
-            if (typeof value !== "string") return "";
-            if (!/^pages\/announcements\/[a-zA-Z0-9/_-]+\.html$/.test(value)) return "";
-            if (value.includes("..") || value.includes("//")) return "";
-            return value;
-        };
-
 
         const items = Array.isArray(search.items)
             ? search.items.filter(item =>
@@ -466,19 +457,19 @@ const section = (config, defaultHeading, list) => {
                 </div>
             </section>
 
-            ${announcements.length ? `
+            ${news.length ? `
                 <section class="home-section home-news" aria-labelledby="home-news-heading">
                     <h2 id="home-news-heading">Latest News</h2>
                     <div class="home-news-list">
-                        ${announcements.map(item => {
+                        ${news.map(item => {
                             const slug = typeof item.slug === "string" && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(item.slug) ? item.slug : "";
                             const date = typeof item.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(item.date) ? item.date : "";
                             return `
                                 <article class="home-news-item">
-                                    ${date ? `<time datetime="${esc(date)}">${esc(date)}</time>` : ""}
+                                    <div class="home-news-meta"><span class="news-type">${item.type === "announcement" ? "Announcement" : "News"}</span>${date ? `<span aria-hidden="true">·</span><time datetime="${esc(date)}">${esc(date)}</time>` : ""}</div>
                                     <h3>${esc(item.title)}</h3>
                                     ${item.summary ? `<p>${esc(item.summary)}</p>` : ""}
-                                    ${slug ? `<a href="news/${encodeURIComponent(slug)}/">Read news</a>` : ""}
+                                    ${slug ? `<a href="news/${encodeURIComponent(slug)}/">Read more</a>` : ""}
                                 </article>
                             `;
                         }).join("")}

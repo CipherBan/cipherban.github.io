@@ -2,7 +2,7 @@
     <header class="page-header">
         <p class="page-eyebrow">CIPHERBAN</p>
         <h1>News</h1>
-        <p>Official news, project invitations, events and updates from Cipherban.</p>
+        <p>Official news, announcements and updates from CipherBan.</p>
     </header>
     <div id="news-list" class="news-list" aria-live="polite">
         <p class="news-muted">Loading news…</p>
@@ -12,7 +12,8 @@
 .news-page { width:100%; min-width:0; }
 .news-list { display:grid; gap:14px; }
 .news-list-item { padding:20px; border:1px solid var(--soft-border); border-radius:10px; background:var(--surface-bg); }
-.news-list-item time,.news-list-item time { color:var(--muted-color); font-size:12px; }
+.news-list-meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px; color:var(--muted-color); font-size:12px; }
+.news-list-meta .news-type { font-weight:600; color:var(--text-color); }
 .news-list-item h2 { margin:7px 0; font-size:19px; line-height:1.35; }
 .news-list-item p { margin:0 0 12px; color:var(--muted-color); line-height:1.65; }
 .news-list-item button { margin:0; }
@@ -26,7 +27,7 @@
         "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
     })[c]);
     try {
-        const response = await fetch("data/announcements.json", { cache:"no-cache" });
+        const response = await fetch("data/site/json/news.json", { cache:"no-cache" });
         if (!response.ok) throw new Error("News data is unavailable.");
         const data = await response.json();
         const items = (Array.isArray(data.items) ? data.items : [])
@@ -38,11 +39,13 @@
         }
         root.innerHTML = items.map(item => {
             const date = /^\d{4}-\d{2}-\d{2}$/.test(item.date || "") ? item.date : "";
+            const type = item.type === "announcement" ? "Announcement" : "News";
             return '<article class="news-list-item">' +
-                (date ? '<time datetime="' + esc(date) + '">' + esc(date) + '</time>' : '') +
+                '<div class="news-list-meta"><span class="news-type">' + type + '</span>' +
+                (date ? '<span aria-hidden="true">·</span><time datetime="' + esc(date) + '">' + esc(date) + '</time>' : '') + '</div>' +
                 '<h2>' + esc(item.title) + '</h2>' +
                 (item.summary ? '<p>' + esc(item.summary) + '</p>' : '') +
-                '<a href="news/' + encodeURIComponent(item.slug) + '/">Read news item</a>' +
+                '<a href="news/' + encodeURIComponent(item.slug) + '/">Read more</a>' +
             '</article>';
         }).join("");
     } catch (error) {

@@ -57,8 +57,8 @@ jobs:
 
           rm -rf storage
 
-      - name: Ensure official announcements navigation
-        run: node scripts/ensure-announcements-nav.mjs
+      - name: Ensure official news navigation
+        run: node scripts/ensure-news-nav.mjs
 
       - name: Apply site identity settings
         run: node scripts/apply-site-settings.mjs
@@ -66,8 +66,8 @@ jobs:
       - name: Generate archive indexes
         run: node scripts/generate-index.mjs
 
-      - name: Generate official announcement pages
-        run: node scripts/generate-announcements.mjs
+      - name: Generate official news articles
+        run: node scripts/generate-news.mjs
 
       - name: Remove temporary storage metadata
         run: rm -rf storage-data
