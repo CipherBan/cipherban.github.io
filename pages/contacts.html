@@ -196,15 +196,21 @@
  .contact-owner-photo { width: 76px; height: 76px; }
  .contact-card { padding: 17px; }
 }
+.contact-owner-photo { border-radius: 10px; }
+.contact-owner { margin-bottom: 14px; }
+.contact-section:first-child { margin-top: 0; }
+.contact-link-card { display: block; color: var(--text-color); text-decoration: none; }
+.contact-link-card .contact-card-title { display: block; text-decoration: underline; text-underline-offset: 3px; }
+.contact-link-card p { margin: 6px 0 0; }
+.contact-link-card:focus-visible { outline: 2px solid var(--text-color); outline-offset: 2px; }
 
 </style>
 
 <section class="contact-page" id="contact-page">
     <header class="page-header">
-        <p class="page-eyebrow">CONTACT</p>
-        <h1 id="contact-heading">Get in Touch</h1>
+        <h1 id="contact-heading">Contacts</h1>
         <p id="contact-intro">
-            Contact information and ways to reach the archive owner.
+            Public profiles and project contact links.
         </p>
     </header>
 
@@ -281,7 +287,7 @@
         return wrapper;
     }
 
-    function renderOwner(owner) {
+    function renderOwner(owner, parent = content) {
         if (!owner || typeof owner !== "object") return;
 
         const name = value(owner.name);
@@ -314,7 +320,7 @@
         }
 
         wrapper.appendChild(details);
-        content.appendChild(wrapper);
+        parent.appendChild(wrapper);
     }
 
     function methodUrl(method) {
@@ -437,7 +443,7 @@
         }
     }
 
-    function renderLinkList(title, entries) {
+    function renderLinkList(title, entries, parent = content) {
         if (!Array.isArray(entries)) return;
 
         const validEntries = entries.filter(item =>
@@ -447,7 +453,7 @@
 
         if (!validEntries.length) return;
 
-        const wrapper = section(title);
+        const wrapper = title ? section(title) : element("div");
         const grid = cardGrid();
 
         validEntries.forEach(entry => {
@@ -456,21 +462,17 @@
                 value(entry.username) ||
                 "Visit link";
 
-            const item = card(label, value(entry.description));
-            const link = externalLink(
-                value(entry.username) ? value(entry.username) : label,
-                entry.url
-            );
-
-            if (link) {
-                item.appendChild(link);
-                grid.appendChild(item);
-            }
+            const link = externalLink(label, entry.url);
+            if (!link) return;
+            link.className = "contact-card contact-link-card";
+            link.replaceChildren(element("strong", "contact-card-title", label));
+            if (value(entry.description)) link.appendChild(element("p", "contact-muted", value(entry.description)));
+            grid.appendChild(link);
         });
 
         if (grid.children.length) {
             wrapper.appendChild(grid);
-            content.appendChild(wrapper);
+            parent.appendChild(wrapper);
         }
     }
 
@@ -511,7 +513,7 @@
         }
     }
 
-    function render(data) {
+    function render(data, wiki, about) {
         if (!data || typeof data !== "object") {
             throw new Error("Invalid contact data");
         }
@@ -534,19 +536,22 @@
             return;
         }
 
-        heading.textContent = value(contact.heading) || "Get in Touch";
+        heading.textContent = value(contact.heading) || "Contacts";
         intro.textContent = value(contact.intro);
         intro.hidden = !value(contact.intro);
 
         content.replaceChildren();
 
-        renderOwner(contact.owner);
         renderMethods(contact.methods);
+        const founder = section("Founder and personal profiles");
+        const owner = { ...(contact.owner || {}), ...(about?.about?.owner || {}) };
+        renderOwner(owner, founder);
+        renderLinkList("", contact.socialLinks, founder);
+        if (founder.children.length > 1) content.appendChild(founder);
         renderAddresses(contact.addresses);
         renderLinkList("Websites", contact.websites);
-        renderLinkList("Personal profiles", contact.socialLinks);
         renderHours(contact.hours);
-        renderLinkList("CipherBan · Project presence", contact.additionalLinks);
+        renderLinkList("CipherBan project links", Array.isArray(wiki?.projectLinks) ? wiki.projectLinks : contact.additionalLinks);
 
         if (value(contact.publicNote)) {
             content.appendChild(
@@ -573,7 +578,14 @@
             }
 
             const data = await response.json();
-            render(data);
+            const optionalJson = async path => {
+                try {
+                    const result = await fetch(path, { cache: "no-cache" });
+                    return result.ok ? await result.json() : null;
+                } catch { return null; }
+            };
+            const [wiki, about] = await Promise.all([optionalJson("data/site/json/wiki.json"), optionalJson("data/site/json/about.json")]);
+            if (root.isConnected) render(data, wiki, about);
         } catch (error) {
             content.replaceChildren(
                 element("p", "contact-empty",
