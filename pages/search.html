@@ -3,15 +3,15 @@
     margin: 0 auto;
 }
 
-.search-header {
+.archive-search-page .page-header {
     margin-bottom: 28px;
 }
 
-.search-header h1 {
+.archive-search-page .page-header h1 {
     margin-bottom: 8px;
 }
 
-.search-header p {
+.archive-search-page .page-header p {
     opacity: 0.7;
 }
 
@@ -63,7 +63,6 @@
     font-size: 13px;
 }
 
-.alphabet-heading button,
 .search-results-heading button {
     color: inherit;
     background: none;
@@ -90,11 +89,16 @@
     cursor: pointer;
 }
 
-.alphabet-filter button:hover,
+.alphabet-filter button:not(:disabled):hover,
 .alphabet-filter button.active {
     background: var(--accent-bg, #444);
     color: var(--accent-text, white);
     border-color: transparent;
+}
+
+.alphabet-filter button:disabled {
+    opacity: .35;
+    cursor: default;
 }
 
 .search-results-heading {
@@ -110,7 +114,7 @@
 
 .archive-results {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
     gap: 20px;
 }
 
@@ -129,8 +133,9 @@
     width: 100%;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    background: var(--sidebar-bg, #eee);
-    padding: 10px;
+    background: var(--hover-bg, #eee);
+    box-sizing: border-box;
+    border-bottom: 1px solid var(--border-color, #ccc);
 }
 
 .search-result-image img {
@@ -140,25 +145,47 @@
     object-fit: contain;
     padding: 10px;
     box-sizing: border-box;
-    border: 1px solid var(--border-color, #ccc);
-    border-radius: 8px;
-    background: var(--card-bg, transparent);
 }
 
+.search-result-image[data-style="illustration"] img {
+    width: 80%;
+    height: 80%;
+    padding: 0;
+}
+.search-result-image[data-style="sketch"] img {
+    width: 78%;
+    height: 78%;
+    padding: 0;
+}
+.search-result-image[data-style="archive-logo"] {
+    flex-direction: column;
+    gap: 7px;
+}
+.search-result-image[data-style="archive-logo"] img {
+    width: auto;
+    height: 48%;
+    max-width: 62%;
+    padding: 0;
+    flex: 0 0 auto;
+    filter: brightness(0);
+}
+:root[data-theme="dark"] .search-result-image[data-style="archive-logo"] img {
+    filter: none;
+}
+.search-archive-wordmark {
+    font: 600 clamp(12px, 1.3vw, 17px)/1.2 Georgia, serif;
+}
 .search-file-type {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    width: min(100%, 190px);
+    width: 100%;
     height: 100%;
     min-height: 110px;
     padding: 12px;
     box-sizing: border-box;
-    border: 1px solid var(--border-color, #ccc);
-    border-radius: 9px;
-    background: var(--card-bg, transparent);
     color: var(--text-color);
 }
 
@@ -184,9 +211,12 @@
     letter-spacing: 0;
 }
 
-.search-file-type[data-kind="code"] .search-file-type-icon {
-    color: var(--muted-color, currentColor);
-}
+.search-file-type[data-format="PHP"] { color: #414b89; }
+.search-file-type[data-format="HTML"] { color: #ab481b; }
+.search-file-type[data-format="PDF"] { color: #ac2021; }
+:root[data-theme="dark"] .search-file-type[data-format="PHP"] { color: #b8c1ff; }
+:root[data-theme="dark"] .search-file-type[data-format="HTML"] { color: #ffb783; }
+:root[data-theme="dark"] .search-file-type[data-format="PDF"] { color: #ff9996; }
 
 .search-file-type[data-kind="file"] .search-file-type-icon {
     font-size: 30px;
@@ -213,6 +243,8 @@
     background: none;
     border: 0;
     cursor: pointer;
+    text-decoration: none;
+    overflow-wrap: anywhere;
 }
 
 .search-result-title:hover {
@@ -251,6 +283,7 @@
     font-size: 13px;
     opacity: 0.7;
 }
+#search-status:empty { display: none; }
 
 .sr-only {
     position: absolute;
@@ -279,7 +312,6 @@
 <section class="archive-search-page">
 
 <header class="page-header">
-    <p class="page-eyebrow">ARCHIVE</p>
     <h1 id="search-title">Search Archive</h1>
     <p id="search-description">
         Find items in the archive.
@@ -293,7 +325,7 @@
             <input
                 type="search"
                 id="archive-query"
-                placeholder="Search titles, descriptions, tags, keywords..."
+                placeholder="Search by keyword, title or year…"
                 autocomplete="off"
             >
         </label>
@@ -321,9 +353,6 @@
         <div class="alphabet-section">
             <div class="alphabet-heading">
                 <strong>Browse alphabetically</strong>
-                <button type="button" id="alphabet-clear">
-                    Clear letter
-                </button>
             </div>
 
             <div id="alphabet-filter" class="alphabet-filter">
@@ -365,7 +394,7 @@
     </div>
 
     <div class="search-results-heading">
-        <span id="search-count">Loading archive...</span>
+        <span id="search-count" role="status" aria-live="polite">Loading archive...</span>
         <button type="button" id="search-reset">
             Reset filters
         </button>
@@ -387,6 +416,7 @@
     const count = document.getElementById("search-count");
     const status = document.getElementById("search-status");
 
+    const root = queryInput.closest(".archive-search-page");
     let archiveItems = [];
     let selectedLetter = "";
 
@@ -398,7 +428,7 @@
     }
 
     function getLetter(title) {
-        const first = normalize(title).charAt(0).toUpperCase();
+        const first = normalize(title).trim().charAt(0).toUpperCase();
 
         if (/[0-9]/.test(first)) return "#";
         if (/[A-Z]/.test(first)) return first;
@@ -413,6 +443,8 @@
             item.folder,
             item.filename,
             item.searchText,
+            item.date,
+            recordYear(item),
             ...(item.tags || []),
             ...(item.keywords || [])
         ].join(" ");
@@ -504,6 +536,7 @@
         const tile = document.createElement("div");
         tile.className = "search-file-type";
         tile.dataset.kind = type.kind;
+        tile.dataset.format = type.label;
         tile.setAttribute("aria-label", type.label + " file");
 
         const icon = document.createElement("span");
@@ -525,21 +558,37 @@
         const imageArea = document.createElement("div");
         imageArea.className = "search-result-image";
 
-        if (item.thumbnail) {
+        let thumbnailUrl;
+        try {
+            const source = item.cardThumbnail || item.thumbnail;
+            if (source) {
+                const url = new URL(source, document.baseURI);
+                if (["http:", "https:"].includes(url.protocol)) thumbnailUrl = url.href;
+            }
+        } catch {}
+
+        const style = ["illustration", "sketch", "archive-logo"].includes(item.thumbnailStyle)
+            ? item.thumbnailStyle : "default";
+
+        if (thumbnailUrl) {
+            imageArea.dataset.style = style;
             const image = document.createElement("img");
-            image.alt = item.title || "Archive thumbnail";
+            image.alt = "";
             image.loading = "lazy";
 
             image.addEventListener("error", () => {
+                imageArea.dataset.style = "default";
                 imageArea.replaceChildren(createFileTypeTile(item));
             }, { once: true });
 
-            image.src = new URL(
-                item.thumbnail,
-                document.baseURI
-            ).href;
-
+            image.src = thumbnailUrl;
             imageArea.appendChild(image);
+            if (style === "archive-logo") {
+                const wordmark = document.createElement("span");
+                wordmark.className = "search-archive-wordmark";
+                wordmark.textContent = "Internet Archive";
+                imageArea.appendChild(wordmark);
+            }
         } else {
             imageArea.appendChild(createFileTypeTile(item));
         }
@@ -551,16 +600,16 @@
         date.className = "search-result-date";
         date.textContent = item.date || recordYear(item) || "Date not specified";
 
-        const title = document.createElement("button");
-        title.type = "button";
+        const title = document.createElement("a");
+        title.href = "?page=" + encodeURIComponent(item.file);
         title.className = "search-result-title";
         title.textContent = item.title || item.filename || "Untitled";
 
-        title.addEventListener("click", () => {
-            if (typeof window.loadArchivePage === "function") {
-                window.loadArchivePage(item.file);
-            } else {
-                window.location.href = item.file;
+        title.addEventListener("click", event => {
+            if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            if (typeof window.ArchiveApp?.navigate === "function") {
+                event.preventDefault();
+                window.ArchiveApp.navigate(item.file);
             }
         });
 
@@ -571,7 +620,8 @@
         const tags = document.createElement("div");
         tags.className = "search-result-tags";
 
-        [...(item.tags || []), ...(item.keywords || [])]
+        [...new Map([...(item.tags || []), ...(item.keywords || [])]
+            .map(value => [normalize(value), value])).values()]
             .slice(0, 6)
             .forEach(value => tags.appendChild(createTag(value)));
 
@@ -582,13 +632,13 @@
     }
 
     function renderResults() {
-        const query = normalize(queryInput.value);
+        const terms = normalize(queryInput.value).trim().split(/\s+/).filter(Boolean);
         const selectedYear = yearSelect.value;
         const sort = sortSelect.value;
 
         let filtered = archiveItems.filter(item => {
-            const matchesText =
-                !query || normalize(getSearchableText(item)).includes(query);
+            const searchable = normalize(getSearchableText(item));
+            const matchesText = terms.every(term => searchable.includes(term));
 
             const matchesYear =
                 !selectedYear || recordYear(item) === selectedYear;
@@ -637,25 +687,13 @@
     alphabet.addEventListener("click", event => {
         const button = event.target.closest("button[data-letter]");
 
-        if (!button) return;
+        if (!button || button.disabled) return;
 
         selectedLetter = button.dataset.letter;
 
         alphabet.querySelectorAll("button").forEach(item => {
             item.classList.toggle("active", item === button);
             item.setAttribute("aria-pressed", String(item === button));
-        });
-
-        renderResults();
-    });
-
-    document.getElementById("alphabet-clear").addEventListener("click", () => {
-        selectedLetter = "";
-
-        alphabet.querySelectorAll("button").forEach(button => {
-            const active = button.dataset.letter === "";
-            button.classList.toggle("active", active);
-            button.setAttribute("aria-pressed", String(active));
         });
 
         renderResults();
@@ -682,8 +720,8 @@
 
     try {
         const [indexResponse, pageResponse] = await Promise.all([
-            fetch(new URL("data/archive-search.json", document.baseURI)),
-            fetch(new URL("data/site/json/search.json", document.baseURI))
+            fetch(new URL("data/archive-search.json", document.baseURI), { cache: "no-cache" }),
+            fetch(new URL("data/site/json/search.json", document.baseURI), { cache: "no-cache" }).catch(() => null)
         ]);
 
         if (!indexResponse.ok) {
@@ -697,8 +735,11 @@
             ? indexData.items
             : [];
 
-        if (pageResponse.ok) {
-            const pageMetadata = await pageResponse.json();
+        if (!root.isConnected) return;
+
+        if (pageResponse?.ok) {
+            const pageMetadata = await pageResponse.json().catch(() => null) || {};
+            if (!root.isConnected) return;
 
             if (pageMetadata.title) {
                 document.getElementById("search-title").textContent =
@@ -712,15 +753,19 @@
         }
 
         populateYears();
+        const availableLetters = new Set(archiveItems.map(item => getLetter(item.title || item.filename)));
+        alphabet.querySelectorAll("button").forEach(button => {
+            button.disabled = Boolean(button.dataset.letter) && !availableLetters.has(button.dataset.letter);
+            const active = button.dataset.letter === selectedLetter;
+            button.classList.toggle("active", active);
+            button.setAttribute("aria-pressed", String(active));
+        });
         renderResults();
-
-        status.textContent =
-            `Search ready. ${archiveItems.length} archive items loaded.`;
 
     } catch (error) {
         console.error("Search page error:", error);
         count.textContent = "Search unavailable";
-        status.textContent = error.message;
+        status.textContent = "The archive search index could not be loaded. Please try again later.";
     }
 })();
 </script>
