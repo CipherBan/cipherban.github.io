@@ -347,6 +347,19 @@ body {
     flex-direction: column;
 }
 
+
+/* Mouse-only grab-to-scroll; native touch and scrollbar behavior is unchanged. */
+.content.grab-scroll-ready {
+    cursor: grab;
+}
+
+.content.grab-scrolling,
+.content.grab-scrolling * {
+    cursor: grabbing !important;
+    user-select: none !important;
+    -webkit-user-select: none !important;
+}
+
 /* Shared container for every page */
 #page-content {
     flex: 1;

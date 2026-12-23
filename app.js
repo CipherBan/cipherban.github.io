@@ -3,6 +3,115 @@ const navigation = document.getElementById("navigation");
 const headerNavigation = document.getElementById("header-navigation");
 const content = document.getElementById("page-content");
 
+/* Desktop grab-to-scroll: only begin on non-interactive, empty page space. */
+function enableGrabScroll(scroller) {
+    if (!scroller) return;
+
+    const protectedElements = [
+        "a", "button", "input", "textarea", "select", "option", "label",
+        "summary", "iframe", "object", "embed", "img", "video", "audio",
+        "canvas", "svg", "pre", "code", "[contenteditable]", "[draggable=true]",
+        "[tabindex]", "[role]", "[onclick]", "[data-no-grab-scroll]"
+    ].join(",");
+    let drag = null;
+    let suppressClick = false;
+
+    function canGrab(event) {
+        const target = event.target;
+        if (event.pointerType !== "mouse" || !(target instanceof Element) ||
+            !scroller.contains(target) || target.closest(protectedElements) ||
+            scroller.scrollHeight <= scroller.clientHeight ||
+            event.shiftKey || event.ctrlKey || event.altKey || event.metaKey) {
+            return false;
+        }
+
+        // Keep the native scrollbar and any nested scrolling area usable.
+        const rect = scroller.getBoundingClientRect();
+        if (event.clientX < rect.left + scroller.clientLeft ||
+            event.clientX >= rect.left + scroller.clientLeft + scroller.clientWidth) return false;
+        for (let node = target; node && node !== scroller; node = node.parentElement) {
+            const style = getComputedStyle(node);
+            if ((/(auto|scroll)/.test(style.overflowY) && node.scrollHeight > node.clientHeight) ||
+                (/(auto|scroll)/.test(style.overflowX) && node.scrollWidth > node.clientWidth)) return false;
+        }
+
+        // Preserve ordinary click-and-drag text selection when starting on text.
+        for (const node of target.childNodes) {
+            if (node.nodeType !== Node.TEXT_NODE || !node.textContent.trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            for (const box of range.getClientRects()) {
+                if (event.clientX >= box.left && event.clientX <= box.right &&
+                    event.clientY >= box.top && event.clientY <= box.bottom) return false;
+            }
+        }
+        return true;
+    }
+
+    scroller.addEventListener("pointerdown", event => {
+        suppressClick = false;
+        if (drag || event.button !== 0 || !event.isPrimary || !canGrab(event)) return;
+        drag = { id: event.pointerId, startY: event.clientY, startTop: scroller.scrollTop, active: false };
+        event.preventDefault();
+    });
+
+    window.addEventListener("pointermove", event => {
+        if (!drag) {
+            scroller.classList.toggle("grab-scroll-ready", canGrab(event));
+            return;
+        }
+        if (event.pointerId !== drag.id) return;
+        if (!(event.buttons & 1)) {
+            finishDrag();
+            return;
+        }
+        const delta = event.clientY - drag.startY;
+        if (!drag.active && Math.abs(delta) < 5) return;
+        if (!drag.active) {
+            drag.active = true;
+            scroller.classList.add("grab-scrolling");
+            try { scroller.setPointerCapture(event.pointerId); } catch {}
+        }
+        event.preventDefault();
+        scroller.scrollTop = drag.startTop - delta;
+    }, { passive: false });
+
+    function finishDrag() {
+        if (!drag) return;
+        const { id, active } = drag;
+        drag = null;
+        scroller.classList.remove("grab-scrolling", "grab-scroll-ready");
+        if (scroller.hasPointerCapture(id)) scroller.releasePointerCapture(id);
+        if (active) {
+            suppressClick = true;
+            setTimeout(() => { suppressClick = false; }, 0);
+        }
+    }
+
+    window.addEventListener("pointerup", event => {
+        if (drag?.id === event.pointerId) finishDrag();
+    });
+    window.addEventListener("pointercancel", event => {
+        if (drag?.id === event.pointerId) finishDrag();
+    });
+    scroller.addEventListener("lostpointercapture", event => {
+        if (drag?.id === event.pointerId) finishDrag();
+    });
+    window.addEventListener("blur", finishDrag);
+    scroller.addEventListener("pointerleave", () => {
+        if (!drag) scroller.classList.remove("grab-scroll-ready");
+    });
+    scroller.addEventListener("click", event => {
+        if (!suppressClick || event.detail === 0) return;
+        suppressClick = false;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+    }, true);
+}
+
+enableGrabScroll(content.closest(".content"));
+
+
 const mediaModal = document.getElementById("archive-media-modal");
 const mediaImage = document.getElementById("archive-media-image");
 const mediaCaption = document.getElementById("archive-media-caption");
