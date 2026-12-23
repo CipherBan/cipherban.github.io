@@ -133,7 +133,7 @@
     overflow: hidden;
     border: 1px solid var(--border-color);
     border-radius: 8px;
-    background: #edf0f2;
+    background: var(--hover-bg);
     box-sizing: border-box;
 }
 
@@ -154,34 +154,36 @@
 #archive-home .home-card-visual:hover { border-color: var(--muted-color); }
 #archive-home .home-card-visual:focus-visible { outline: 2px solid var(--text-color); outline-offset: 2px; }
 #archive-home .home-card-visual[data-style="illustration"] img {
+    width: 80%;
+    height: 80%;
     padding: 0;
-    object-fit: cover;
-}
-#archive-home .home-card-visual[data-style="sketch"] {
-    background: #111629;
+    object-fit: contain;
 }
 #archive-home .home-card-visual[data-style="sketch"] img {
+    width: 78%;
+    height: 78%;
     padding: 0;
-    object-fit: cover;
-    transform: scale(1.4);
-    transform-origin: 50% 18%;
+    object-fit: contain;
+    border-radius: 4px;
 }
 #archive-home .home-card-visual[data-style="archive-logo"] {
     flex-direction: column;
-    gap: 8px;
-    background: #232a32;
-    color: #fff;
+    gap: 7px;
 }
 #archive-home .home-card-visual[data-style="archive-logo"] img {
     width: auto;
-    height: 60%;
-    max-width: 70%;
+    height: 48%;
+    max-width: 62%;
     padding: 0;
     flex: 0 0 auto;
+    filter: brightness(0);
+}
+:root[data-theme="dark"] #archive-home .home-card-visual[data-style="archive-logo"] img {
+    filter: none;
 }
 #archive-home .home-archive-wordmark {
     font: 600 clamp(12px, 1.3vw, 17px)/1.2 Georgia, serif;
-    color: #fff;
+    color: var(--text-color);
 }
 
 #archive-home .home-file-tile {
@@ -196,19 +198,19 @@
 }
 
 #archive-home .home-file-tile[data-format="php"] {
-    background: #e8eaf8;
     color: #414b89;
 }
 #archive-home .home-file-tile[data-format="html"] {
-    background: #fff0e5;
     color: #ab481b;
 }
 #archive-home .home-file-tile[data-format="pdf"] {
-    background: #ffe8e4;
     color: #ac2021;
 }
+:root[data-theme="dark"] #archive-home .home-file-tile[data-format="php"] { color: #b8c1ff; }
+:root[data-theme="dark"] #archive-home .home-file-tile[data-format="html"] { color: #ffb783; }
+:root[data-theme="dark"] #archive-home .home-file-tile[data-format="pdf"] { color: #ff9996; }
 #archive-home .home-file-tile-icon {
-    font: 700 34px/1 Consolas, Monaco, monospace;
+    font: 700 30px/1 Consolas, Monaco, monospace;
     letter-spacing: -2px;
     opacity: .82;
 }
