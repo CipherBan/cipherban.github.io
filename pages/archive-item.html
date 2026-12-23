@@ -26,6 +26,14 @@
 .archive-entry .archive-item-body h2{font-size:1.3em;margin:26px 0 8px}
 .archive-entry .archive-item-body figure{margin:18px 0}
 .archive-entry .archive-item-body figure img{display:block;max-width:100%;max-height:620px;object-fit:contain;border:1px solid var(--soft-border);border-radius:10px}
+.archive-entry .archive-item-body .archive-image--logo a.archive-image-preview{display:flex;align-items:center;justify-content:center;min-height:130px;padding:24px;background:#f2f3f3;border:1px solid #d5d8da;border-radius:10px;box-sizing:border-box}
+.archive-entry .archive-item-body .archive-image--logo img{width:auto;height:auto;max-width:100%;max-height:210px;border:0;border-radius:0}
+.archive-entry .archive-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:18px 0}
+.archive-entry .archive-gallery figure{min-width:0;margin:0}
+.archive-entry .archive-gallery .archive-image--wide{grid-column:1/-1}
+.archive-entry .archive-gallery .archive-image-preview{height:170px}
+.archive-entry .archive-gallery .archive-image--wide .archive-image-preview{height:auto;min-height:150px}
+@media(max-width:520px){.archive-entry .archive-gallery{grid-template-columns:1fr}.archive-entry .archive-item-body .archive-image--logo a.archive-image-preview{padding:16px}}
 .archive-entry .archive-item-body figcaption{margin-top:8px;color:var(--muted-color);font-size:13px}
 .archive-entry .archive-item-body pre{max-width:100%;max-height:65vh;overflow:auto;padding:16px;border:1px solid var(--soft-border);border-radius:10px;background:var(--surface-bg);white-space:pre;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
 .archive-entry .archive-item-body iframe{display:block;width:100%;height:min(82vh,900px);min-height:420px;border:1px solid var(--soft-border);border-radius:10px;background:#fff}
@@ -76,6 +84,29 @@
     }
     return a;
   }
+  function imageFigure(block, presentation) {
+    const url = safeAsset(block.path);
+    if (!url) return null;
+    const figure = document.createElement("figure");
+    if (presentation === "logo") figure.classList.add("archive-image--logo");
+    if (block.wide === true) figure.classList.add("archive-image--wide");
+    const a = document.createElement("a");
+    a.className = "archive-image-preview";
+    a.href = url;
+    a.setAttribute("aria-label", "View " + (block.alt || "archive image"));
+    const img = document.createElement("img");
+    img.src = url;
+    img.alt = block.alt || "Archive image";
+    img.loading = "lazy";
+    a.append(img);
+    figure.append(a);
+    if (block.caption) {
+      const caption = document.createElement("figcaption");
+      caption.textContent = block.caption;
+      figure.append(caption);
+    }
+    return figure;
+  }
   try {
     const response = await fetch("data/archive/json/" + item + ".json", {cache:"no-cache"});
     if (!response.ok) throw new Error("Archive metadata unavailable (" + response.status + ")");
@@ -83,7 +114,7 @@
     if (!stillCurrent()) return;
     get("#archive-item-title").textContent = record.title || item.split("/").pop();
     get("#archive-item-description").textContent = record.description || "";
-    get("#archive-item-meta").textContent = [record.date || record.year || "", record.featured ? "Featured" : ""].filter(Boolean).join(" · ");
+    get("#archive-item-meta").textContent = [record.period || record.date || record.year || "", record.featured ? "Featured" : ""].filter(Boolean).join(" · ");
     const thumb = safeAsset(record.thumbnail);
     if (thumb && (item === "item-1" || !Array.isArray(record.blocks))) {
       get("#archive-item-image-link").href = thumb;
@@ -109,22 +140,16 @@
         const url = safeAsset(block.path);
         if (url) { el = document.createElement("p"); el.append(link(url, block.label, true)); }
       } else if (block.type === "image") {
-        const url = safeAsset(block.path);
-        if (url) {
-          el = document.createElement("figure");
-          const a = document.createElement("a");
-          a.href = url;
-          const img = document.createElement("img");
-          img.src = url;
-          img.alt = block.alt || record.title || "";
-          a.append(img);
-          el.append(a);
-          if (block.caption) {
-            const caption = document.createElement("figcaption");
-            caption.textContent = block.caption;
-            el.append(caption);
-          }
+        el = imageFigure(block, block.presentation);
+      } else if (block.type === "gallery" && Array.isArray(block.images)) {
+        const gallery = document.createElement("div");
+        gallery.className = "archive-gallery";
+        for (const image of block.images) {
+          if (!image || typeof image !== "object") continue;
+          const figure = imageFigure(image, block.presentation);
+          if (figure) gallery.append(figure);
         }
+        if (gallery.children.length) el = gallery;
       } else if (block.type === "source") {
         const url = safeAsset(block.path);
         if (url) {
