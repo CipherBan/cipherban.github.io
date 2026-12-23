@@ -228,8 +228,8 @@
 
     async function initialize() {
         const [about, contacts, search] = await Promise.all([
-            getJson("data/about.json"),
-            getJson("data/contacts.json"),
+            getJson("data/site/json/about.json"),
+            getJson("data/site/json/contacts.json"),
             getJson("data/archive-search.json")
         ]);
 
