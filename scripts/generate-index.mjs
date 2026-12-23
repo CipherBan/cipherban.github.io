@@ -1,226 +1,69 @@
-import {
-    readdir,
-    mkdir,
-    writeFile,
-    readFile,
-    access
-} from "node:fs/promises";
-
+import { readdir, mkdir, writeFile, readFile } from "node:fs/promises";
 import path from "node:path";
 
-const archiveRoot = path.resolve("archive");
+// Archive records and media are stored in CipherBan/storage/data/archive.
+// No presentation HTML is required in the storage repository.
 const metadataRoot = path.resolve("storage-data/archive");
-
 const indexOutput = path.resolve("data/archive-index.json");
 const searchOutput = path.resolve("data/archive-search.json");
-
-const ignoredFiles = new Set([
-    ".DS_Store",
-    "Thumbs.db",
-    "desktop.ini",
-    ".gitkeep",
-    "README.md"
-]);
-
-function encodeArchivePath(relativePath) {
-    return "archive/" +
-        relativePath
-            .split("/")
-            .map(encodeURIComponent)
-            .join("/");
+const ignoredFiles = new Set([".DS_Store", "Thumbs.db", "desktop.ini", ".gitkeep", "README.md", "items.json"]);
+const searchItems = [];
+function encodePath(prefix, relative) {
+    return prefix + "/" + relative.split("/").map(encodeURIComponent).join("/");
 }
-
-function cleanString(value) {
-    return typeof value === "string" ? value.trim() : "";
+function text(value) { return typeof value === "string" ? value.trim() : ""; }
+function stringArray(value) {
+    return Array.isArray(value) ? value.filter(item => typeof item === "string") : [];
 }
-
-function cleanStringArray(value) {
-    if (!Array.isArray(value)) return [];
-
-    return value.filter(
-        item => typeof item === "string"
-    );
-}
-
-async function readMetadata(relativePath) {
-    const metadataPath = path.join(
-        metadataRoot,
-        relativePath.replace(/\.(html|htm)$/i, ".json")
-    );
-
-    try {
-        await access(metadataPath);
-    } catch {
-        console.warn(
-            `Metadata not found for ${relativePath}. Using filename as title.`
-        );
-
-        return null;
-    }
-
-    const content = await readFile(metadataPath, "utf8");
-
-    try {
-        return JSON.parse(content);
-    } catch (error) {
-        throw new Error(
-            `Invalid JSON metadata: ${metadataPath}\n${error.message}`
-        );
-    }
-}
-
-async function scanDirectory(directory, relativePath = "") {
-    const entries = await readdir(directory, {
-        withFileTypes: true
-    });
-
-    entries.sort((a, b) =>
-        a.name.localeCompare(b.name, undefined, {
-            numeric: true,
-            sensitivity: "base"
-        })
-    );
-
+async function scan(directory, relative = "") {
+    const entries = await readdir(directory, { withFileTypes: true });
+    entries.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
     const items = [];
-
     for (const entry of entries) {
-        if (
-            entry.name.startsWith(".") ||
-            ignoredFiles.has(entry.name)
-        ) {
+        if (entry.name.startsWith(".") || ignoredFiles.has(entry.name)) continue;
+        const itemPath = relative ? relative + "/" + entry.name : entry.name;
+        if (entry.isDirectory()) {
+            const children = await scan(path.join(directory, entry.name), itemPath);
+            if (children.length) items.push({ title: entry.name, type: "folder", children });
             continue;
         }
-
-        const fullPath = path.join(directory, entry.name);
-
-        const itemPath = relativePath
-            ? `${relativePath}/${entry.name}`
-            : entry.name;
-
-        if (entry.isDirectory()) {
-            const children = await scanDirectory(
-                fullPath,
-                itemPath
-            );
-
-            if (children.length > 0) {
-                items.push({
-                    title: entry.name,
-                    type: "folder",
-                    children
-                });
+        if (!entry.isFile()) continue;
+        if (entry.name.toLowerCase().endsWith(".json")) {
+            const metadataPath = path.join(directory, entry.name);
+            let metadata;
+            try {
+                metadata = JSON.parse(await readFile(metadataPath, "utf8"));
+            } catch (error) {
+                throw new Error("Invalid archive JSON at " + metadataPath + ": " + error.message);
             }
-        } else if (entry.isFile()) {
-            const extension = path.extname(entry.name).toLowerCase();
-
-            const file = encodeArchivePath(itemPath);
-
-            if (extension === ".html" || extension === ".htm") {
-                const metadata = await readMetadata(itemPath);
-
-                // Only HTML files with an explicit archive metadata sidecar
-                // are treated as application detail pages. Other HTML files
-                // are ordinary archived source documents and open in the
-                // safe, escaped-text viewer instead of being injected as HTML.
-
-                if (metadata === null) {
-                    items.push({
-                        title: entry.name,
-                        type: "file",
-                        file
-                    });
-                    continue;
-                }
-
-                const filename = entry.name.replace(/\.html?$/i, "");
-
-                const title =
-                    cleanString(metadata.title) || filename;
-
-                const date = cleanString(metadata.date);
-
-                const validDate =
-                    /^\d{4}-\d{2}-\d{2}$/.test(date) &&
-                    !Number.isNaN(Date.parse(date));
-
-                const folder = path.posix.dirname(itemPath);
-
-                const searchItem = {
-                    title,
-                    date: validDate ? date : "",
-                    description: cleanString(metadata.description),
-                    tags: cleanStringArray(metadata.tags),
-                    keywords: cleanStringArray(metadata.keywords),
-                    searchText: cleanString(metadata.searchText),
-                    featured: metadata.featured === true,
-                    thumbnail: cleanString(metadata.thumbnail),
-                    folder: folder === "." ? "" : folder,
-                    filename,
-                    file
-                };
-
-                searchItems.push(searchItem);
-
-                items.push({
-                    title: filename,
-                    type: "page",
-                    file
-                });
-            } else {
-                items.push({
-                    title: entry.name,
-                    type: "file",
-                    file
-                });
-            }
+            const identifier = itemPath.slice(0, -5);
+            const filename = entry.name.slice(0, -5);
+            const title = text(metadata.title) || filename;
+            const route = "pages/archive-item.html?item=" + encodeURIComponent(identifier);
+            const date = text(metadata.date);
+            const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && !Number.isNaN(Date.parse(date));
+            const folder = path.posix.dirname(identifier);
+            searchItems.push({
+                title, date: validDate ? date : "", description: text(metadata.description),
+                tags: stringArray(metadata.tags), keywords: stringArray(metadata.keywords),
+                searchText: text(metadata.searchText), featured: metadata.featured === true,
+                thumbnail: text(metadata.thumbnail),
+                folder: folder === "." ? "" : folder, filename, file: route
+            });
+            items.push({ title, type: "page", file: route });
+            continue;
         }
+        // Original archived source files are data, not presentation HTML.
+        items.push({ title: entry.name, type: "file", file: encodePath("data/archive", itemPath) });
     }
-
     return items;
 }
-
-const searchItems = [];
-
-async function generateIndexes() {
-    const navigation = await scanDirectory(archiveRoot);
-
+async function main() {
+    const navigation = await scan(metadataRoot);
     await mkdir("data", { recursive: true });
-
-    const index = {
-        generatedAt: new Date().toISOString(),
-        navigation
-    };
-
-    await writeFile(
-        indexOutput,
-        JSON.stringify(index, null, 2) + "\n"
-    );
-
-    searchItems.sort((a, b) =>
-        a.title.localeCompare(b.title, undefined, {
-            numeric: true,
-            sensitivity: "base"
-        })
-    );
-
-    const searchIndex = {
-        generatedAt: new Date().toISOString(),
-        total: searchItems.length,
-        items: searchItems
-    };
-
-    await writeFile(
-        searchOutput,
-        JSON.stringify(searchIndex, null, 2) + "\n"
-    );
-
-    console.log("Archive navigation index generated.");
-    console.log(
-        `Archive search index generated: ${searchItems.length} items.`
-    );
+    await writeFile(indexOutput, JSON.stringify({ generatedAt: new Date().toISOString(), navigation }, null, 2) + "\n");
+    searchItems.sort((a, b) => a.title.localeCompare(b.title, undefined, { numeric: true, sensitivity: "base" }));
+    await writeFile(searchOutput, JSON.stringify({ generatedAt: new Date().toISOString(), total: searchItems.length, items: searchItems }, null, 2) + "\n");
+    console.log("Archive navigation and search indexes generated from JSON: " + searchItems.length + " records.");
 }
-
-generateIndexes().catch(error => {
-    console.error("Failed to generate archive indexes:", error);
-    process.exit(1);
-});
+main().catch(error => { console.error(error); process.exit(1); });
