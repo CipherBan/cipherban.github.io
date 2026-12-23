@@ -20,8 +20,8 @@ This repository contains the website application. Historical archive materials a
 
 The website owns the shared archive presentation template: `pages/archive-item.html`.
 The `CipherBan/storage` repository contains archive JSON records under
-`data/archive/folder/item-N.json` and preserved media/source files under
-`data/archive/folder/media/`. It does not need separate presentation HTML files.
+`data/archive/json/item-N.json` and preserved media/source files under
+`data/archive/media/`. It does not need separate presentation HTML files.
 
 Each archive JSON record has standard metadata (`title`, `description`,
 `date`, `tags`, `keywords`, `featured`, `thumbnail`) and an optional
